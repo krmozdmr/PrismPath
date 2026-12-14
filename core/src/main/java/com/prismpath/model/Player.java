@@ -32,6 +32,11 @@ public final class Player implements Solid {
     public float facing;
     /** Getragenes Objekt oder {@code null}. */
     public GameObject held;
+    /**
+     * Teleporter, auf dem die Figur zuletzt angekommen ist. Er bringt sie erst
+     * wieder zurück, wenn sie die Platte einmal verlassen hat.
+     */
+    Teleporter arrivedAt;
 
     public Player(int id, float x, float y, float facing) {
         this.id = id;
