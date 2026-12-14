@@ -19,7 +19,6 @@ import com.prismpath.light.RayTracer;
 import com.prismpath.light.TraceResult;
 import com.prismpath.model.Level;
 import com.prismpath.render.LevelRenderer;
-import com.prismpath.render.RobotSprites;
 
 /**
  * Spielschleife eines Levels (Abb. 2): Eingabe, Strahlen, Levelende, Zeichnen.
@@ -41,8 +40,7 @@ public final class GameScreen extends ScreenAdapter {
     private final ShapeRenderer shapes = new ShapeRenderer();
     private final SpriteBatch batch = new SpriteBatch();
     private final BitmapFont font = new BitmapFont();
-    private final LevelRenderer renderer = new LevelRenderer(shapes);
-    private final RobotSprites robots = new RobotSprites();
+    private final LevelRenderer renderer = new LevelRenderer(shapes, batch);
     private final FitViewport viewport;
 
     private int levelIndex;
@@ -54,14 +52,13 @@ public final class GameScreen extends ScreenAdapter {
         this.game = game;
         this.catalog = game.catalog();
         this.viewport = new FitViewport(1280, 720, camera);
-        renderer.setPlayerShapes(false);
         load(levelIndex);
     }
 
     private void load(int index) {
         levelIndex = index;
         level = catalog.create(index);
-        robots.reset();
+        renderer.reset();
         solved = false;
         viewport.setWorldSize(level.width, level.height);
         viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
@@ -91,10 +88,9 @@ public final class GameScreen extends ScreenAdapter {
         ScreenUtils.clear(Color.BLACK);
         viewport.apply();
         shapes.setProjectionMatrix(camera.combined);
-        renderer.renderWorld(level, trace);
         batch.setProjectionMatrix(camera.combined);
+        renderer.render(level, trace, dt);
         batch.begin();
-        robots.draw(batch, level, dt);
         drawHud();
         batch.end();
     }
@@ -128,6 +124,6 @@ public final class GameScreen extends ScreenAdapter {
         shapes.dispose();
         batch.dispose();
         font.dispose();
-        robots.dispose();
+        renderer.dispose();
     }
 }

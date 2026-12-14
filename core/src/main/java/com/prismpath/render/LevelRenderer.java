@@ -1,10 +1,16 @@
 package com.prismpath.render;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.MathUtils;
-import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.TimeUtils;
 import com.prismpath.light.BeamSegment;
 import com.prismpath.light.LightSource;
@@ -20,152 +26,165 @@ import com.prismpath.model.Teleporter;
 import com.prismpath.model.Wall;
 
 /**
- * Zeichnet Level, Strahlen und Figuren mit einfachen Formen.
- * Ändert den Spielzustand nie.
+ * Zeichnet Level, Strahlen und Figuren in Pixel-Art. Die Reihenfolge ist:
+ * Boden, Wände, Tür und Teleporter; Strahlen und Schatten; Objekte; Roboter;
+ * zuletzt die Fokusringe. Ändert den Spielzustand nie.
+ *
+ * <p>Die Sprites sind so ausgerichtet, dass sie zur Geometrie der Objekte
+ * passen: Spiegel und Prisma decken genau die Fläche ab, die Strahlen treffen.
  */
-public final class LevelRenderer {
+public final class LevelRenderer implements Disposable {
 
-    private static final Color FLOOR = Color.valueOf("141a24");
-    private static final Color WALL = Color.valueOf("3a4558");
-    private static final Color DOOR = Color.valueOf("c8a060");
-    private static final Color GLASS = Color.valueOf("9fd8ff");
-    private static final Color METAL = Color.valueOf("c9d3e0");
-    private static final Color TELEPORTER = Color.valueOf("b07cff");
+    private static final float TILE = 32f;
+    private static final Color DOOR = Color.valueOf("e0b050");
+    /** Der Boden wird abgedunkelt, damit Wände, Objekte und Strahlen davor stehen. */
+    private static final Color FLOOR_TINT = new Color(0.55f, 0.57f, 0.62f, 1f);
+    private static final Color SHADOW = new Color(0.02f, 0.03f, 0.05f, 0.55f);
     private static final Color PLAYER_1 = Color.valueOf("4f8cff");
     private static final Color PLAYER_2 = Color.valueOf("49d17d");
-    private static final Color SHADOW = Color.valueOf("0b0f16");
     private static final float BEAM_WIDTH = 3f;
     /** So stark wird der Fokusring beim Blinken höchstens abgedunkelt. */
     private static final float FOCUS_DIM = 0.6f;
+    /** Ein Ziel, das nicht leuchtet, zeigt nur so viel seiner Farbe. */
+    private static final float UNLIT = 0.35f;
+
+    // Drehpunkt (in Pixeln von links unten) und Maßstab je Sprite; siehe objects/*.png.
+    private static final float MIRROR_SCALE = Mirror.HALF_LENGTH * 2 / 30f;
+    private static final float PRISM_SCALE = Prism.RADIUS * 1.5f / 22f;
+    private static final float PRISM_ORIGIN_X = 11.3f;
+    private static final float PRISM_ORIGIN_Y = 15.5f;
+    private static final float MIXER_SCALE = 1.6f;
+    private static final float MIXER_ORIGIN_X = 15f;
+    private static final float MIXER_ORIGIN_Y = 16.5f;
+    private static final float SOURCE_SCALE = 1.5f;
+    private static final float SOURCE_ORIGIN_X = 13.5f;
+    private static final float TELEPORTER_SCALE = Teleporter.RADIUS * 2 / 30f;
 
     private final ShapeRenderer shapes;
+    private final Batch batch;
+    private final LevelArt art = new LevelArt();
+    private final RobotSprites robots = new RobotSprites();
     private final Color tmp = new Color();
-    private boolean playerShapes = true;
 
-    public LevelRenderer(ShapeRenderer shapes) {
+    public LevelRenderer(ShapeRenderer shapes, Batch batch) {
         this.shapes = shapes;
+        this.batch = batch;
     }
 
-    /**
-     * {@code false}: die Figuren zeichnet jemand anderes (z. B. {@link RobotSprites}),
-     * hier kommen nur Schatten und die Linie zum getragenen Objekt dazu.
-     */
-    public void setPlayerShapes(boolean playerShapes) {
-        this.playerShapes = playerShapes;
+    /** Nach einem Levelwechsel aufrufen, damit die Roboter nicht weiterlaufen. */
+    public void reset() {
+        robots.reset();
     }
 
-    public void renderWorld(Level level, TraceResult trace) {
-        shapes.begin(ShapeType.Filled);
-        shapes.setColor(FLOOR);
-        shapes.rect(0, 0, level.width, level.height);
+    /** Zeichnet das ganze Level; Batch und ShapeRenderer dürfen nicht gestartet sein. */
+    public void render(Level level, TraceResult trace, float dt) {
+        batch.begin();
+        batch.setColor(FLOOR_TINT);
+        tiled(art.floor, 0, 0, level.width, level.height);
+        batch.setColor(Color.WHITE);
         for (Wall w : level.walls()) {
-            shapes.setColor(WALL);
-            shapes.rect(w.rect.x, w.rect.y, w.rect.width, w.rect.height);
+            tiled(art.wall, w.rect.x, w.rect.y, w.rect.width, w.rect.height);
         }
         if (level.door() != null && !level.isDoorOpen()) {
-            drawDoor(level.door());
+            drawDoor(level.door().rect);
         }
         for (GameObject o : level.objects()) {
             if (o instanceof Teleporter) {
-                drawTeleporter((Teleporter) o);
+                Teleporter t = (Teleporter) o;
+                sprite(t.exit != null ? art.teleporter : art.teleporterArrival,
+                    t.pos.x, t.pos.y, 16, 16, TELEPORTER_SCALE, 0);
+            }
+        }
+        batch.end();
+
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        shapes.begin(ShapeType.Filled);
+        for (GameObject o : level.objects()) {
+            if (o instanceof Target && ((Target) o).lit) {
+                shapes.setColor(tmp.set(LightPalette.of(((Target) o).color)).mul(1, 1, 1, 0.35f));
+                shapes.circle(o.pos.x, o.pos.y, o.radius + 8f);
             }
         }
         for (BeamSegment b : trace.beams) {
             shapes.setColor(LightPalette.of(b.color));
             shapes.rectLine(b.start, b.end, BEAM_WIDTH);
         }
-        for (GameObject o : level.objects()) {
-            drawObject(o);
-        }
         for (Player p : level.players()) {
-            drawPlayer(p);
+            shapes.setColor(SHADOW);
+            shapes.ellipse(p.pos.x - Player.RADIUS, p.pos.y - Player.RADIUS - 6f, Player.RADIUS * 2, 12f);
+            if (p.held != null) {
+                shapes.setColor(tmp.set(colorOf(p)).mul(1, 1, 1, 0.6f));
+                shapes.rectLine(p.pos, p.held.pos, 2f);
+            }
         }
         shapes.end();
 
+        batch.begin();
+        for (GameObject o : level.objects()) {
+            drawObject(o);
+        }
+        batch.setColor(Color.WHITE);
+        robots.draw(batch, level, dt);
+        batch.end();
+
         shapes.begin(ShapeType.Line);
         if (level.isDoorOpen()) {
-            drawDoor(level.door());
+            Rectangle d = level.door().rect;
+            shapes.setColor(DOOR);
+            shapes.rect(d.x, d.y, d.width, d.height);
         }
         for (Player p : level.players()) {
             drawFocus(level, p);
         }
         shapes.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
-    /** Geschlossen als volles Rechteck (Filled), offen nur als Rahmen (Line). */
-    private void drawDoor(Wall door) {
-        shapes.setColor(DOOR);
-        shapes.rect(door.rect.x, door.rect.y, door.rect.width, door.rect.height);
+    /** Füllt ein Rechteck mit einer Kachel, am Level ausgerichtet, damit Wände nahtlos aneinanderstoßen. */
+    private void tiled(Texture t, float x, float y, float w, float h) {
+        batch.draw(t, x, y, w, h, x / TILE, -(y + h) / TILE, (x + w) / TILE, -y / TILE);
+    }
+
+    /** Die geschlossene Tür als Reihe quadratischer Torflügel entlang der Öffnung. */
+    private void drawDoor(Rectangle d) {
+        float size = Math.min(d.width, d.height);
+        if (d.width >= d.height) {
+            for (float x = d.x; x < d.x + d.width - 0.5f; x += size) {
+                batch.draw(art.door, x, d.y, Math.min(size, d.x + d.width - x), size);
+            }
+        } else {
+            for (float y = d.y; y < d.y + d.height - 0.5f; y += size) {
+                batch.draw(art.door, d.x, y, size, Math.min(size, d.y + d.height - y));
+            }
+        }
     }
 
     private void drawObject(GameObject o) {
+        batch.setColor(Color.WHITE);
         if (o instanceof Mirror) {
-            Vector2[] e = ((Mirror) o).endpoints();
-            shapes.setColor(METAL);
-            shapes.rectLine(e[0], e[1], 6f);
+            sprite(art.mirror, o.pos.x, o.pos.y, 16, 16.5f, MIRROR_SCALE, o.angle);
         } else if (o instanceof Prism) {
-            drawPrism((Prism) o);
+            sprite(art.prism, o.pos.x, o.pos.y, PRISM_ORIGIN_X, PRISM_ORIGIN_Y, PRISM_SCALE, o.angle);
         } else if (o instanceof Mixer) {
-            shapes.setColor(METAL);
-            shapes.circle(o.pos.x, o.pos.y, o.radius);
-            shapes.setColor(FLOOR);
-            shapes.circle(o.pos.x, o.pos.y, o.radius - 5f);
-            pointer(o.pos, o.angle, o.radius + 6f, METAL);
+            sprite(art.mixer, o.pos.x, o.pos.y, MIXER_ORIGIN_X, MIXER_ORIGIN_Y, MIXER_SCALE, o.angle);
         } else if (o instanceof Target) {
             Target t = (Target) o;
-            Color c = LightPalette.of(t.color);
-            shapes.setColor(c);
-            shapes.circle(t.pos.x, t.pos.y, t.radius);
+            tmp.set(LightPalette.of(t.color));
             if (!t.lit) {
-                shapes.setColor(tmp.set(FLOOR).lerp(c, 0.15f));
-                shapes.circle(t.pos.x, t.pos.y, t.radius - 4f);
+                tmp.mul(UNLIT, UNLIT, UNLIT, 1f).add(0.18f, 0.2f, 0.24f, 0f);
             }
+            batch.setColor(tmp);
+            sprite(art.target, t.pos.x, t.pos.y, 16, 16, 1f, 0);
         } else if (o instanceof LightSource) {
             LightSource s = (LightSource) o;
-            shapes.setColor(WALL);
-            shapes.circle(s.pos.x, s.pos.y, s.radius);
-            shapes.setColor(LightPalette.of(s.color));
-            shapes.circle(s.pos.x, s.pos.y, s.radius * 0.5f);
-            pointer(s.pos, s.angle, s.radius + 4f, LightPalette.of(s.color));
+            batch.setColor(LightPalette.of(s.color));
+            sprite(art.source, s.pos.x, s.pos.y, SOURCE_ORIGIN_X, 16, SOURCE_SCALE, s.angle);
         }
     }
 
-    /**
-     * Platte am Boden, unter den Strahlen. Ein Teleporter mit Ausgang hat einen
-     * hellen Punkt in der Mitte, eine reine Ankunftsplatte nicht.
-     */
-    private void drawTeleporter(Teleporter t) {
-        shapes.setColor(TELEPORTER);
-        shapes.circle(t.pos.x, t.pos.y, t.radius);
-        shapes.setColor(tmp.set(FLOOR).lerp(TELEPORTER, 0.25f));
-        shapes.circle(t.pos.x, t.pos.y, t.radius - 4f);
-        if (t.exit != null) {
-            shapes.setColor(TELEPORTER);
-            shapes.circle(t.pos.x, t.pos.y, 5f);
-        }
-    }
-
-    private void drawPrism(Prism p) {
-        Vector2[] v = p.vertices();
-        shapes.setColor(GLASS);
-        shapes.triangle(v[0].x, v[0].y, v[1].x, v[1].y, v[2].x, v[2].y);
-    }
-
-    private void drawPlayer(Player p) {
-        Color c = colorOf(p);
-        if (playerShapes) {
-            shapes.setColor(c);
-            shapes.circle(p.pos.x, p.pos.y, Player.RADIUS);
-            pointer(p.pos, p.facing, Player.RADIUS + 5f, Color.WHITE);
-        } else {
-            shapes.setColor(SHADOW);
-            shapes.ellipse(p.pos.x - Player.RADIUS, p.pos.y - Player.RADIUS - 6f,
-                Player.RADIUS * 2, 12f);
-        }
-        if (p.held != null) {
-            shapes.setColor(tmp.set(c).mul(1, 1, 1, 0.6f));
-            shapes.rectLine(p.pos, p.held.pos, 2f);
-        }
+    /** Zeichnet ein 32x32-Sprite so, dass {@code (ox, oy)} auf {@code (x, y)} liegt. */
+    private void sprite(TextureRegion r, float x, float y, float ox, float oy, float scale, float angle) {
+        batch.draw(r, x - ox, y - oy, ox, oy, r.getRegionWidth(), r.getRegionHeight(), scale, scale, angle);
     }
 
     /**
@@ -180,7 +199,8 @@ public final class LevelRenderer {
         tmp.set(colorOf(p));
         if (o != p.held) {
             float phase = TimeUtils.millis() % 1000 / 1000f; // eine Sekunde pro Blinken
-            tmp.lerp(FLOOR, FOCUS_DIM * (0.5f + 0.5f * MathUtils.sinDeg(phase * 360f)));
+            tmp.mul(1f - FOCUS_DIM * (0.5f + 0.5f * MathUtils.sinDeg(phase * 360f)));
+            tmp.a = 1f;
         }
         shapes.setColor(tmp);
         // Etwas Abstand je Figur, damit sich zwei Ringe um dasselbe Objekt nicht überdecken.
@@ -191,10 +211,9 @@ public final class LevelRenderer {
         return p.id == 1 ? PLAYER_1 : PLAYER_2;
     }
 
-    private void pointer(Vector2 from, float angle, float length, Color color) {
-        shapes.setColor(color);
-        shapes.rectLine(from.x, from.y,
-            from.x + length * MathUtils.cosDeg(angle),
-            from.y + length * MathUtils.sinDeg(angle), 3f);
+    @Override
+    public void dispose() {
+        art.dispose();
+        robots.dispose();
     }
 }
