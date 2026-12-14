@@ -49,8 +49,10 @@ man. Platten ohne hellen Punkt in der Mitte sind nur Ankunft.
 Das Spiel startet im Hauptmenü; **Spielen** öffnet die Levelauswahl. Die Menümusik
 lässt sich im Hauptmenü ein- und ausschalten; die Wahl bleibt gespeichert.
 
-Grafik ist bewusst noch ein Entwurf: einfache Formen, Standardschrift, einfarbige
-Knöpfe. Das Pixel-Art-Design folgt in einem späteren Schritt.
+Die Figuren sind schon Pixel-Art: Spieler 1 ist ein blauer, Spieler 2 ein grüner
+Roboter, mit Standbildern in 8 und Lauf-Animation in 4 Richtungen
+(`core/src/main/resources/characters/`). Der Rest der Grafik ist noch ein Entwurf:
+einfache Formen, Standardschrift, einfarbige Knöpfe.
 
 ## Voraussetzungen
 
