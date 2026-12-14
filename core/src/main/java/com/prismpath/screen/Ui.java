@@ -2,6 +2,7 @@ package com.prismpath.screen;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
@@ -20,6 +21,14 @@ final class Ui {
     Ui(Stage stage, Skin skin) {
         this.stage = stage;
         this.skin = skin;
+    }
+
+    Image image(Texture texture, float x, float y, float w, float h) {
+        Image image = new Image(texture);
+        image.setBounds(x, y, w, h);
+        image.setTouchable(Touchable.disabled);
+        stage.addActor(image);
+        return image;
     }
 
     Image plate(float x, float y, float w, float h, Color color) {

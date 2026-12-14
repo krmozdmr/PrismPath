@@ -3,6 +3,7 @@ package com.prismpath.screen;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
@@ -12,60 +13,92 @@ import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.prismpath.PrismPathGame;
 import com.prismpath.level.LevelCatalog;
-import com.prismpath.ui.DraftSkin;
+import com.prismpath.ui.UiSkin;
+import java.util.Locale;
 
 /**
- * Levelauswahl als Entwurf: eine Karte pro Level aus {@code levels/index.json}
- * mit Nummer, Name und Vorschau des Ausgangszustands. Bis zu vier pro Reihe.
+ * Levelauswahl: eine Karte pro Level aus {@code levels/index.json} mit
+ * Nummer, Name und Vorschau des Ausgangszustands. Bis zu vier pro Reihe.
  */
 public final class LevelSelectScreen extends ScreenAdapter {
 
+    private static final String[] ACCENTS = {"75dcf3", "99e5a5", "edc17b", "c2a8ef"};
     private static final int PER_ROW = 4;
     private static final float CARD_W = 248;
     private static final float GAP = 24;
 
     private final Stage stage = new Stage(new FitViewport(1280, 720));
-    private final Skin skin = DraftSkin.create();
+    private final Skin skin = UiSkin.create();
 
     public LevelSelectScreen(PrismPathGame game) {
         Ui ui = new Ui(stage, skin);
-        ui.label("Level wählen", 0, 600, 1280, 60, 2.6f, DraftSkin.TEXT, Align.center);
+        ui.image(UiSkin.texture(skin, "background"), 0, 0, 1280, 720);
+        ui.plate(0, 0, 1280, 720, new Color(0.015f, 0.035f, 0.07f, 0.70f));
+        ui.plate(0, 602, 1280, 118, new Color(0.02f, 0.04f, 0.075f, 0.82f));
+        ui.plate(0, 0, 1280, 68, new Color(0.02f, 0.04f, 0.075f, 0.88f));
+        ui.label("Prism Path", 32, 640, 600, 34, 1.2f, UiSkin.TEXT, Align.left);
+        ui.label("LEVEL", 908, 640, 340, 30, 0.85f, Color.valueOf("88a9b8"), Align.right);
+        ui.label("LEVEL WÄHLEN", 0, 526, 1280, 68, 3f, UiSkin.TEXT, Align.center);
+        ui.label("GEMEINSAM LÖSEN. DAS LICHT INS ZIEL BRINGEN.", 0, 487, 1280, 30, 0.85f,
+            UiSkin.MUTED, Align.center);
 
         LevelCatalog catalog = game.catalog();
+        NinePatchDrawable frame = skin.get("plate", NinePatchDrawable.class);
         Texture white = skin.get("white", Texture.class);
         int rows = (catalog.size() + PER_ROW - 1) / PER_ROW;
-        float cardH = rows > 1 ? 200 : 260;
-        float top = 560;
+        float cardH = rows > 1 ? 200 : 278;
         for (int i = 0; i < catalog.size(); i++) {
             int row = i / PER_ROW;
             int inRow = Math.min(PER_ROW, catalog.size() - row * PER_ROW);
             float x = (1280 - inRow * CARD_W - (inRow - 1) * GAP) / 2f + (i % PER_ROW) * (CARD_W + GAP);
-            float y = top - (row + 1) * cardH - row * 16;
+            float y = 192 + (rows - 1 - row) * (cardH + 16) - (rows > 1 ? 40 : 0);
+            Color accent = Color.valueOf(ACCENTS[i % ACCENTS.length]);
 
-            Button card = new Button(skin.get(TextButton.TextButtonStyle.class));
+            Button.ButtonStyle style = new Button.ButtonStyle();
+            style.up = frame.tint(Color.valueOf("aac3ce"));
+            style.over = frame.tint(accent);
+            style.down = frame.tint(Color.valueOf("62868e"));
+            Button card = new Button(style);
             card.setBounds(x, y, CARD_W, cardH);
-            card.pad(14);
+            card.pad(18, 16, 18, 16);
             final int index = i;
             card.addListener(Ui.navigate(() -> game.startLevel(index)));
 
-            Label title = new Label((i + 1) + "  " + catalog.name(i), skin);
-            title.setFontScale(1.3f);
-            title.setEllipsis(true);
-            title.setTouchable(Touchable.disabled);
-            card.add(title).growX().left().row();
-            card.add(new LevelPreview(catalog.create(i), white))
-                .size(CARD_W - 28, cardH - 60).padTop(10);
+            Label number = new Label(Integer.toString(i + 1), skin);
+            number.setColor(accent);
+            number.setFontScale(2.4f);
+            number.setTouchable(Touchable.disabled);
+            Label name = new Label(catalog.name(i).toUpperCase(Locale.ROOT), skin);
+            name.setColor(Color.valueOf("d9e8e9"));
+            name.setFontScale(0.85f);
+            name.setAlignment(Align.right);
+            name.setEllipsis(true);
+            name.setTouchable(Touchable.disabled);
+            card.add(number).width(48).left();
+            card.add(name).growX().right().row();
+            card.add(new LevelPreview(catalog.create(i), white)).colspan(2)
+                .size(CARD_W - 32, cardH - 120).padTop(8).padBottom(10).row();
+            Label enter = new Label("STARTEN", skin);
+            enter.setFontScale(0.85f);
+            enter.setColor(accent);
+            enter.setTouchable(Touchable.disabled);
+            card.add(enter).colspan(2);
             stage.addActor(card);
         }
 
-        TextButton back = ui.button("Zurück", 108, 60, 200, 56, 1.3f);
+        TextButton back = new TextButton("ZURÜCK", skin, "plate");
+        back.getLabel().setFontScale(1.4f);
+        back.setBounds(108, 94, 220, 70);
         back.addListener(Ui.navigate(game::showMenu));
-        ui.label("Esc: Hauptmenü", 0, 24, 1280, 24, 1f, DraftSkin.MUTED, Align.center);
+        stage.addActor(back);
+        ui.label("LEVEL ANKLICKEN ZUM STARTEN", 380, 112, 792, 28, 0.85f, UiSkin.MUTED, Align.right);
+        ui.label("ESC: HAUPTMENÜ", 0, 24, 1280, 24, 0.75f, Color.valueOf("88a9b8"), Align.center);
 
         stage.addListener(new InputListener() {
             private boolean done;
@@ -89,7 +122,7 @@ public final class LevelSelectScreen extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
-        ScreenUtils.clear(DraftSkin.BACKGROUND);
+        ScreenUtils.clear(UiSkin.BACKGROUND);
         stage.getViewport().apply();
         stage.act(Math.min(delta, 1f / 30f));
         stage.draw();

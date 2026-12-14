@@ -5,9 +5,11 @@ import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.prismpath.PrismPathGame;
@@ -19,6 +21,7 @@ import com.prismpath.light.RayTracer;
 import com.prismpath.light.TraceResult;
 import com.prismpath.model.Level;
 import com.prismpath.render.LevelRenderer;
+import com.prismpath.ui.UiSkin;
 
 /**
  * Spielschleife eines Levels (Abb. 2): Eingabe, Strahlen, Levelende, Zeichnen.
@@ -39,8 +42,8 @@ public final class GameScreen extends ScreenAdapter {
     private final OrthographicCamera camera = new OrthographicCamera();
     private final ShapeRenderer shapes = new ShapeRenderer();
     private final SpriteBatch batch = new SpriteBatch();
-    private final BitmapFont font = new BitmapFont();
-    private final LevelRenderer renderer = new LevelRenderer(shapes);
+    private final BitmapFont font = pixelFont();
+    private final LevelRenderer renderer = new LevelRenderer(shapes, batch);
     private final FitViewport viewport;
 
     private int levelIndex;
@@ -58,9 +61,17 @@ public final class GameScreen extends ScreenAdapter {
     private void load(int index) {
         levelIndex = index;
         level = catalog.create(index);
+        renderer.reset();
         solved = false;
         viewport.setWorldSize(level.width, level.height);
         viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+    }
+
+    /** Pixelschrift des Menüs, mit scharfen Pixeln; nur ganzzahlig skalieren. */
+    private static BitmapFont pixelFont() {
+        BitmapFont f = new BitmapFont(Gdx.files.classpath(UiSkin.FOLDER + "pixel-font.fnt"));
+        f.getRegion().getTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+        return f;
     }
 
     private boolean hasNextLevel() {
@@ -87,29 +98,31 @@ public final class GameScreen extends ScreenAdapter {
         ScreenUtils.clear(Color.BLACK);
         viewport.apply();
         shapes.setProjectionMatrix(camera.combined);
-        renderer.renderWorld(level, trace);
+        batch.setProjectionMatrix(camera.combined);
+        renderer.render(level, trace, dt);
+        batch.begin();
         drawHud();
+        batch.end();
     }
 
+    /** Texte über dem Level; {@code batch} ist schon gestartet. */
     private void drawHud() {
-        batch.setProjectionMatrix(camera.combined);
-        batch.begin();
         font.setColor(Color.WHITE);
-        font.draw(batch, "Level " + (levelIndex + 1) + "/" + catalog.size() + ": " + level.name,
-            30, level.height - 30);
-        font.setColor(Color.LIGHT_GRAY);
-        font.draw(batch, "P1: WASD  Leertaste  Q/E (+Shift)     P2: Pfeile  M  Ö/Ç (+Shift)     R: neu   Esc: Menü",
-            30, 45);
+        font.draw(batch, "LEVEL " + (levelIndex + 1) + "/" + catalog.size() + ": "
+            + level.name.toUpperCase(java.util.Locale.ROOT), 32, level.height - 32);
+        font.setColor(UiSkin.MUTED);
+        font.draw(batch, "P1: WASD LEERTASTE Q/E   P2: PFEILE M Ö/Ç   SHIFT: FEIN   R: NEU   ESC: MENÜ",
+            32, 46);
         if (solved) {
             font.setColor(Color.WHITE);
             font.getData().setScale(2f);
-            font.draw(batch, "Level gelöst!", level.width / 2f - 90, level.height - 50);
+            font.draw(batch, "LEVEL GELÖST!", 0, level.height - 44, level.width, Align.center, false);
             font.getData().setScale(1f);
             String next = !hasNextLevel() && level.isFinished()
-                ? "Alle Level geschafft!" : "Beide zur Tür!";
-            font.draw(batch, next, level.width / 2f - 70, level.height - 90);
+                ? "ALLE LEVEL GESCHAFFT!" : "BEIDE ZUR TÜR!";
+            font.setColor(UiSkin.CYAN);
+            font.draw(batch, next, 0, level.height - 96, level.width, Align.center, false);
         }
-        batch.end();
     }
 
     @Override
@@ -122,5 +135,6 @@ public final class GameScreen extends ScreenAdapter {
         shapes.dispose();
         batch.dispose();
         font.dispose();
+        renderer.dispose();
     }
 }
