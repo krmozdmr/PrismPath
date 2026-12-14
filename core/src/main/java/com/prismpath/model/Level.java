@@ -81,6 +81,42 @@ public final class Level {
         return true;
     }
 
+    /**
+     * Bringt jede Figur, die auf einem Teleporter steht, zu dessen Ausgang.
+     * Wer gerade angekommen ist, muss die Platte erst verlassen, bevor sie ihn
+     * zurückbringt. Steht eine andere Figur auf dem Ausgang, wartet man.
+     */
+    public void useTeleporters() {
+        for (Player p : players) {
+            if (p.arrivedAt != null && !p.arrivedAt.contains(p.pos)) {
+                p.arrivedAt = null;
+            }
+            Teleporter pad = teleporterUnder(p);
+            if (pad != null && pad != p.arrivedAt && pad.exit != null && isFree(pad.exit, p)) {
+                pad.teleport(p);
+            }
+        }
+    }
+
+    private Teleporter teleporterUnder(Player p) {
+        for (GameObject o : objects) {
+            if (o instanceof Teleporter && ((Teleporter) o).contains(p.pos)) {
+                return (Teleporter) o;
+            }
+        }
+        return null;
+    }
+
+    private boolean isFree(Teleporter pad, Player traveller) {
+        for (Player other : players) {
+            if (other != traveller
+                && Collision.overlaps(pad.pos, Player.RADIUS, other.pos, Player.RADIUS)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public List<Wall> walls() {
         return Collections.unmodifiableList(walls);
     }
