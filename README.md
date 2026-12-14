@@ -4,7 +4,7 @@ Ein kooperatives 2-Spieler-Rätselspiel in Draufsicht, entwickelt mit Java und l
 Die Spieler bewegen sich frei durch das Level, tragen und drehen Spiegel und Prismen und
 lenken das Licht so, dass jedes Ziel in genau seiner Farbe leuchtet.
 
-> **Stand:** FA01 bis FA05 sind als spielbarer Entwurf umgesetzt: Hauptmenü,
+> **Stand:** FA01 bis FA05 sind spielbar umgesetzt, mit Pixel-Art: Hauptmenü,
 > Levelauswahl, vier Level aus JSON-Dateien, Teleporter und lokales Spiel zu
 > zweit. Das Online-Spiel (FA06) ist entworfen, aber noch nicht umgesetzt.
 
@@ -49,10 +49,19 @@ man. Platten ohne hellen Punkt in der Mitte sind nur Ankunft.
 Das Spiel startet im Hauptmenü; **Spielen** öffnet die Levelauswahl. Die Menümusik
 lässt sich im Hauptmenü ein- und ausschalten; die Wahl bleibt gespeichert.
 
-Die Figuren sind schon Pixel-Art: Spieler 1 ist ein blauer, Spieler 2 ein grüner
-Roboter, mit Standbildern in 8 und Lauf-Animation in 4 Richtungen
-(`core/src/main/resources/characters/`). Der Rest der Grafik ist noch ein Entwurf:
-einfache Formen, Standardschrift, einfarbige Knöpfe.
+### Grafik
+
+Alle Grafiken liegen unter `core/src/main/resources/`:
+
+| Ordner | Inhalt |
+|---|---|
+| `characters/` | Spieler 1 als blauer, Spieler 2 als grüner Roboter: `idle.png` (8 Richtungen à 48x48) und `walk.png` (8 Laufbilder in 4 Richtungen) |
+| `objects/` | Spiegel, Prisma, Mixer, Ziel, Lichtquelle, Teleporter (mit und ohne Ausgang) und Tür, je 32x32; drehbare Objekte zeigen nach rechts (0°), Ziel und Lichtquelle sind grau und werden in der Lichtfarbe eingefärbt |
+| `tiles/` | Boden- und Wandkachel, 32x32, nahtlos wiederholbar |
+| `ui/` | Menühintergrund, Knopfplatte, Symbole und Pixelschrift (ASCII, ä, ö, ü und türkische Zeichen, kein ß) |
+
+Roboter, Objekte und Kacheln sind mit PixelLab erzeugt; Menügrafik, Schrift und
+Musik stammen aus dem Prototyp. Strahlen und Fokusringe zeichnet das Spiel selbst.
 
 ## Voraussetzungen
 
