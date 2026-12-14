@@ -21,8 +21,9 @@ import com.prismpath.render.LightPalette;
 /** Verkleinerte Ansicht des Ausgangszustands eines Levels für die Levelauswahl. */
 final class LevelPreview extends Actor {
 
-    private static final Color FLOOR = Color.valueOf("0f1822");
-    private static final Color WALL = Color.valueOf("4a5a70");
+    /** Wie der abgedunkelte Boden im Spiel; die Wand etwas heller, damit sie klein noch zu sehen ist. */
+    private static final Color FLOOR = Color.valueOf("1f2735");
+    private static final Color WALL = Color.valueOf("46546a");
     private static final Color GLASS = Color.valueOf("9fd8ff");
     private static final Color METAL = Color.valueOf("c9d3e0");
     private static final Color TELEPORTER = Color.valueOf("b07cff");
