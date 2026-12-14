@@ -33,15 +33,25 @@ public final class LevelRenderer {
     private static final Color TELEPORTER = Color.valueOf("b07cff");
     private static final Color PLAYER_1 = Color.valueOf("4f8cff");
     private static final Color PLAYER_2 = Color.valueOf("49d17d");
+    private static final Color SHADOW = Color.valueOf("0b0f16");
     private static final float BEAM_WIDTH = 3f;
     /** So stark wird der Fokusring beim Blinken höchstens abgedunkelt. */
     private static final float FOCUS_DIM = 0.6f;
 
     private final ShapeRenderer shapes;
     private final Color tmp = new Color();
+    private boolean playerShapes = true;
 
     public LevelRenderer(ShapeRenderer shapes) {
         this.shapes = shapes;
+    }
+
+    /**
+     * {@code false}: die Figuren zeichnet jemand anderes (z. B. {@link RobotSprites}),
+     * hier kommen nur Schatten und die Linie zum getragenen Objekt dazu.
+     */
+    public void setPlayerShapes(boolean playerShapes) {
+        this.playerShapes = playerShapes;
     }
 
     public void renderWorld(Level level, TraceResult trace) {
@@ -143,9 +153,15 @@ public final class LevelRenderer {
 
     private void drawPlayer(Player p) {
         Color c = colorOf(p);
-        shapes.setColor(c);
-        shapes.circle(p.pos.x, p.pos.y, Player.RADIUS);
-        pointer(p.pos, p.facing, Player.RADIUS + 5f, Color.WHITE);
+        if (playerShapes) {
+            shapes.setColor(c);
+            shapes.circle(p.pos.x, p.pos.y, Player.RADIUS);
+            pointer(p.pos, p.facing, Player.RADIUS + 5f, Color.WHITE);
+        } else {
+            shapes.setColor(SHADOW);
+            shapes.ellipse(p.pos.x - Player.RADIUS, p.pos.y - Player.RADIUS - 6f,
+                Player.RADIUS * 2, 12f);
+        }
         if (p.held != null) {
             shapes.setColor(tmp.set(c).mul(1, 1, 1, 0.6f));
             shapes.rectLine(p.pos, p.held.pos, 2f);
