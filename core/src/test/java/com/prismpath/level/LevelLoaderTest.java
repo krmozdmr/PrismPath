@@ -3,6 +3,8 @@ package com.prismpath.level;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -14,6 +16,7 @@ import com.prismpath.light.Mixer;
 import com.prismpath.light.Prism;
 import com.prismpath.light.Target;
 import com.prismpath.model.Level;
+import com.prismpath.model.Teleporter;
 import com.prismpath.model.Wall;
 import org.junit.jupiter.api.Test;
 
@@ -119,5 +122,38 @@ class LevelLoaderTest {
         assertThrows(LevelFormatException.class, () -> LevelLoader.parse(
             "{ \"width\": 800, \"height\": 600, \"door\": {\"side\": \"top\", \"at\": 400},"
                 + " \"players\": [ {\"x\": 1, \"y\": 1} ] }"));
+    }
+
+    private static Level withObjects(String objects) {
+        return LevelLoader.parse("{ \"width\": 800, \"height\": 600,"
+            + "\"objects\": [" + objects + "], \"players\": [ {\"x\": 100, \"y\": 100} ] }");
+    }
+
+    @Test
+    void teleporterWerdenMitIhrenAusgaengenVerbunden() {
+        Level level = withObjects(
+            "{\"type\": \"teleporter\", \"x\": 200, \"y\": 300, \"id\": \"a\", \"exit\": \"b\"},"
+            + "{\"type\": \"teleporter\", \"x\": 600, \"y\": 300, \"id\": \"b\", \"exit\": \"a\"},"
+            + "{\"type\": \"teleporter\", \"x\": 400, \"y\": 500, \"id\": \"nur-ankunft\"}");
+        Teleporter a = assertInstanceOf(Teleporter.class, level.objects().get(0));
+        Teleporter b = assertInstanceOf(Teleporter.class, level.objects().get(1));
+        Teleporter c = assertInstanceOf(Teleporter.class, level.objects().get(2));
+        assertSame(b, a.exit);
+        assertSame(a, b.exit);
+        assertNull(c.exit);
+        assertFalse(a.movable || a.rotatable);
+    }
+
+    @Test
+    void fehlerhafteTeleporterWerdenAbgelehnt() {
+        assertThrows(LevelFormatException.class, () -> withObjects(
+            "{\"type\": \"teleporter\", \"x\": 200, \"y\": 300}"));
+        assertThrows(LevelFormatException.class, () -> withObjects(
+            "{\"type\": \"teleporter\", \"x\": 200, \"y\": 300, \"id\": \"a\", \"exit\": \"x\"}"));
+        assertThrows(LevelFormatException.class, () -> withObjects(
+            "{\"type\": \"teleporter\", \"x\": 200, \"y\": 300, \"id\": \"a\", \"exit\": \"a\"}"));
+        assertThrows(LevelFormatException.class, () -> withObjects(
+            "{\"type\": \"teleporter\", \"x\": 200, \"y\": 300, \"id\": \"a\"},"
+            + "{\"type\": \"teleporter\", \"x\": 600, \"y\": 300, \"id\": \"a\"}"));
     }
 }

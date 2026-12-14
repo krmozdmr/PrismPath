@@ -13,8 +13,12 @@ import com.prismpath.light.Target;
 import com.prismpath.model.GameObject;
 import com.prismpath.model.Level;
 import com.prismpath.model.Player;
+import com.prismpath.model.Teleporter;
 import com.prismpath.model.Wall;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Erzeugt ein {@link Level} aus dem JSON-Format der Dateien in {@code levels/}.
@@ -22,7 +26,8 @@ import java.util.Locale;
  *
  * <p>Fehlende Angaben haben Standardwerte: Winkel 0; Lichtquellen sind fest,
  * Spiegel, Prismen und Mixer sind beweglich und drehbar. Eine Tür ist eine
- * Lücke im Rahmen ({@code border}).
+ * Lücke im Rahmen ({@code border}). Teleporter haben eine {@code id} und
+ * zeigen mit {@code exit} auf die {@code id} ihres Ausgangs.
  */
 public final class LevelLoader {
 
@@ -64,8 +69,29 @@ public final class LevelLoader {
                 number(w, "w", where), number(w, "h", where)));
         }
         i = 0;
+        Map<String, Teleporter> teleporters = new HashMap<>();
+        Map<Teleporter, String> exits = new LinkedHashMap<>();
         for (JsonValue o : list(root, "objects")) {
-            level.addObject(object(o, "objects[" + i++ + "]"));
+            String where = "objects[" + i++ + "]";
+            GameObject object = level.addObject(object(o, where));
+            if (object instanceof Teleporter) {
+                Teleporter t = (Teleporter) object;
+                String id = text(o, "id", where);
+                if (teleporters.put(id, t) != null) {
+                    throw new LevelFormatException(where + ": Teleporter-id \"" + id + "\" doppelt");
+                }
+                if (o.has("exit")) {
+                    exits.put(t, text(o, "exit", where));
+                }
+            }
+        }
+        for (Map.Entry<Teleporter, String> e : exits.entrySet()) {
+            Teleporter exit = teleporters.get(e.getValue());
+            if (exit == null || exit == e.getKey()) {
+                throw new LevelFormatException("Teleporter: Ausgang \"" + e.getValue()
+                    + "\" fehlt oder zeigt auf sich selbst");
+            }
+            e.getKey().exit = exit;
         }
         i = 0;
         for (JsonValue p : list(root, "players")) {
@@ -152,6 +178,8 @@ public final class LevelLoader {
                     o.getBoolean("movable", true), o.getBoolean("rotatable", true));
             case "target":
                 return new Target(x, y, color(o, where));
+            case "teleporter":
+                return new Teleporter(x, y);
             default:
                 throw new LevelFormatException(where + ": unbekannter Typ \"" + type + "\"");
         }
