@@ -4,9 +4,9 @@ Ein kooperatives 2-Spieler-Rätselspiel in Draufsicht, entwickelt mit Java und l
 Die Spieler bewegen sich frei durch das Level, tragen und drehen Spiegel und Prismen und
 lenken das Licht so, dass jedes Ziel in genau seiner Farbe leuchtet.
 
-> **Stand:** FA01 bis FA04 sind als spielbarer Entwurf umgesetzt: Hauptmenü,
-> Levelauswahl, drei Level aus JSON-Dateien und lokales Spiel zu zweit. Teleporter
-> (FA05) und Online-Spiel (FA06) sind entworfen, aber noch nicht umgesetzt.
+> **Stand:** FA01 bis FA05 sind als spielbarer Entwurf umgesetzt: Hauptmenü,
+> Levelauswahl, vier Level aus JSON-Dateien, Teleporter und lokales Spiel zu
+> zweit. Das Online-Spiel (FA06) ist entworfen, aber noch nicht umgesetzt.
 
 ## Architektur
 
@@ -40,6 +40,11 @@ getragenen Objekt, blinkend bei einem Objekt in Reichweite.
 Ist das Level gelöst, öffnet sich die Tür im Rahmen; erlischt ein Ziel, geht sie
 wieder zu. Stehen beide Figuren in der offenen Tür, beginnt das nächste Level.
 **R** startet das Level neu, **Esc** öffnet das Menü.
+
+Ein Teleporter (violette Platte) bringt eine Figur samt getragenem Objekt zu
+seinem Ausgang; Licht geht einfach darüber hinweg. Zurück geht es erst, wenn die
+Figur die Platte einmal verlassen hat. Steht auf dem Ausgang schon jemand, wartet
+man. Platten ohne hellen Punkt in der Mitte sind nur Ankunft.
 
 Das Spiel startet im Hauptmenü; **Spielen** öffnet die Levelauswahl. Die Menümusik
 lässt sich im Hauptmenü ein- und ausschalten; die Wahl bleibt gespeichert.
@@ -110,9 +115,10 @@ Uhrzeigersinn positiv).
 | `border` | optional: Rahmen aus Wänden mit dieser Dicke |
 | `door` | Tür im Rahmen (braucht `border`): `side` ist `left`, `right`, `bottom` oder `top`, `at` die Mitte der 120 Einheiten breiten Öffnung; ohne Tür endet das Level nicht |
 | `walls` | Rechtecke mit linker unterer Ecke `x`, `y`, Breite `w`, Höhe `h` |
-| `type` | `source`, `mirror`, `prism`, `mixer` oder `target` |
+| `type` | `source`, `mirror`, `prism`, `mixer`, `target` oder `teleporter` |
 | `color` | bei `source` und `target`: `RED`, `GREEN`, `BLUE`, `YELLOW`, `CYAN`, `MAGENTA`, `WHITE` |
-| `movable`, `rotatable` | optional; Standard: Lichtquellen fest, Spiegel/Prismen/Mixer beweglich und drehbar, Ziele fest |
+| `id`, `exit` | bei `teleporter`: eigener Name und optional der Name des Ausgangs, z. B. `{ "type": "teleporter", "x": 600, "y": 150, "id": "a", "exit": "b" }` |
+| `movable`, `rotatable` | optional; Standard: Lichtquellen fest, Spiegel/Prismen/Mixer beweglich und drehbar, Ziele und Teleporter fest |
 | `players` | eine oder zwei Figuren, `facing` optional |
 
 ## Mitarbeit
