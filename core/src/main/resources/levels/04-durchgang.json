@@ -1,0 +1,22 @@
+{
+  "name": "Durchgang",
+  "width": 1280,
+  "height": 720,
+  "border": 20,
+  "door": { "side": "right", "at": 150 },
+  "walls": [
+    { "x": 760, "y": 20, "w": 20, "h": 330 },
+    { "x": 760, "y": 370, "w": 20, "h": 330 }
+  ],
+  "objects": [
+    { "type": "source", "x": 60, "y": 360, "angle": 0, "color": "WHITE" },
+    { "type": "mirror", "x": 400, "y": 600, "angle": 0 },
+    { "type": "target", "x": 1100, "y": 600, "color": "WHITE" },
+    { "type": "teleporter", "x": 600, "y": 150, "id": "links", "exit": "rechts" },
+    { "type": "teleporter", "x": 900, "y": 150, "id": "rechts", "exit": "links" }
+  ],
+  "players": [
+    { "x": 160, "y": 330 },
+    { "x": 160, "y": 400 }
+  ]
+}

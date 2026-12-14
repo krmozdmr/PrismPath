@@ -10,6 +10,7 @@ import com.prismpath.light.RayTracer;
 import com.prismpath.light.TraceResult;
 import com.prismpath.model.GameObject;
 import com.prismpath.model.Level;
+import com.prismpath.model.Player;
 import org.junit.jupiter.api.Test;
 
 /** Prüft die mitgelieferten Level: sie laden, starten ungelöst mit geschlossener Tür und sind lösbar. */
@@ -20,10 +21,11 @@ class LevelCatalogTest {
 
     @Test
     void levelInDerReihenfolgeDesIndex() {
-        assertEquals(3, catalog.size());
+        assertEquals(4, catalog.size());
         assertEquals("Erstes Licht", catalog.name(0));
         assertEquals("Regenbogen", catalog.name(1));
         assertEquals("Mischpult", catalog.name(2));
+        assertEquals("Durchgang", catalog.name(3));
     }
 
     @Test
@@ -71,6 +73,25 @@ class LevelCatalogTest {
         place(level, 3, 640, 520, 135); // Grün (oben) nach unten in den Mixer
         place(level, 4, 640, 200, 45);  // Rot (unten) nach oben in den Mixer
         assertSolved(level);
+    }
+
+    @Test
+    void durchgangIstLoesbar() {
+        Level level = catalog.create(3);
+        place(level, 1, 1100, 360, 45); // Licht durch den Schlitz nach oben zum Ziel
+        assertSolved(level);
+    }
+
+    @Test
+    void durchgangBrauchtDenTeleporter() {
+        Level level = catalog.create(3);
+        Player p = level.players().get(0);
+        p.pos.set(700, 360);
+        p.move(1, 0, 1f, level); // der Schlitz ist schmaler als eine Figur
+        assertTrue(p.pos.x < 760, "Figur passt nicht durch den Schlitz");
+        p.pos.set(600, 150);
+        level.useTeleporters();
+        assertEquals(900, p.pos.x, 1e-3f);
     }
 
     private void assertSolved(Level level) {
