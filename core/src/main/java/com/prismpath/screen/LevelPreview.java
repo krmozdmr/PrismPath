@@ -14,6 +14,7 @@ import com.prismpath.light.Target;
 import com.prismpath.model.GameObject;
 import com.prismpath.model.Level;
 import com.prismpath.model.Player;
+import com.prismpath.model.Teleporter;
 import com.prismpath.model.Wall;
 import com.prismpath.render.LightPalette;
 
@@ -24,6 +25,7 @@ final class LevelPreview extends Actor {
     private static final Color WALL = Color.valueOf("4a5a70");
     private static final Color GLASS = Color.valueOf("9fd8ff");
     private static final Color METAL = Color.valueOf("c9d3e0");
+    private static final Color TELEPORTER = Color.valueOf("b07cff");
 
     private final Level level;
     private final TextureRegion white;
@@ -53,7 +55,8 @@ final class LevelPreview extends Actor {
                 Color c = o instanceof Target ? LightPalette.of(((Target) o).color)
                     : o instanceof LightSource ? LightPalette.of(((LightSource) o).color)
                     : o instanceof Prism ? GLASS
-                    : o instanceof Mixer ? METAL : Color.GRAY;
+                    : o instanceof Mixer ? METAL
+                    : o instanceof Teleporter ? TELEPORTER : Color.GRAY;
                 float d = Math.max(5, o.radius * 2 * s);
                 rect(batch, c, x - d / 2, y - d / 2, d, d, o instanceof Prism ? 45 : 0);
             }

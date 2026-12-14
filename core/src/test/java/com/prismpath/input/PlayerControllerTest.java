@@ -10,6 +10,7 @@ import com.prismpath.light.LightSource;
 import com.prismpath.light.Mirror;
 import com.prismpath.model.Level;
 import com.prismpath.model.Player;
+import com.prismpath.model.Teleporter;
 import org.junit.jupiter.api.Test;
 
 class PlayerControllerTest {
@@ -114,5 +115,15 @@ class PlayerControllerTest {
         keys.press(1, Action.ROTATE_LEFT);
         controller.update(level, keys, 0.5f);
         assertEquals(0, s.angle, DELTA);
+    }
+
+    @Test
+    void laufenAufEinenTeleporterBringtZumAusgang() {
+        Teleporter in = level.addObject(new Teleporter(200, 300));
+        in.exit = level.addObject(new Teleporter(400, 100));
+        keys.press(1, Action.RIGHT);
+        controller.update(level, keys, 0.5f);
+        assertEquals(400, p1.pos.x, DELTA);
+        assertEquals(100, p1.pos.y, DELTA);
     }
 }

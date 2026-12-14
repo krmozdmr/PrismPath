@@ -35,6 +35,7 @@ public final class PlayerController {
             grab(p, s, level, input);
             rotate(p, s, level, input, dt);
         }
+        level.useTeleporters();
     }
 
     private static void move(Player p, Level level, KeyInput in, float dt) {

@@ -16,6 +16,7 @@ import com.prismpath.light.TraceResult;
 import com.prismpath.model.GameObject;
 import com.prismpath.model.Level;
 import com.prismpath.model.Player;
+import com.prismpath.model.Teleporter;
 import com.prismpath.model.Wall;
 
 /**
@@ -29,6 +30,7 @@ public final class LevelRenderer {
     private static final Color DOOR = Color.valueOf("c8a060");
     private static final Color GLASS = Color.valueOf("9fd8ff");
     private static final Color METAL = Color.valueOf("c9d3e0");
+    private static final Color TELEPORTER = Color.valueOf("b07cff");
     private static final Color PLAYER_1 = Color.valueOf("4f8cff");
     private static final Color PLAYER_2 = Color.valueOf("49d17d");
     private static final float BEAM_WIDTH = 3f;
@@ -52,6 +54,11 @@ public final class LevelRenderer {
         }
         if (level.door() != null && !level.isDoorOpen()) {
             drawDoor(level.door());
+        }
+        for (GameObject o : level.objects()) {
+            if (o instanceof Teleporter) {
+                drawTeleporter((Teleporter) o);
+            }
         }
         for (BeamSegment b : trace.beams) {
             shapes.setColor(LightPalette.of(b.color));
@@ -110,6 +117,21 @@ public final class LevelRenderer {
             shapes.setColor(LightPalette.of(s.color));
             shapes.circle(s.pos.x, s.pos.y, s.radius * 0.5f);
             pointer(s.pos, s.angle, s.radius + 4f, LightPalette.of(s.color));
+        }
+    }
+
+    /**
+     * Platte am Boden, unter den Strahlen. Ein Teleporter mit Ausgang hat einen
+     * hellen Punkt in der Mitte, eine reine Ankunftsplatte nicht.
+     */
+    private void drawTeleporter(Teleporter t) {
+        shapes.setColor(TELEPORTER);
+        shapes.circle(t.pos.x, t.pos.y, t.radius);
+        shapes.setColor(tmp.set(FLOOR).lerp(TELEPORTER, 0.25f));
+        shapes.circle(t.pos.x, t.pos.y, t.radius - 4f);
+        if (t.exit != null) {
+            shapes.setColor(TELEPORTER);
+            shapes.circle(t.pos.x, t.pos.y, 5f);
         }
     }
 
