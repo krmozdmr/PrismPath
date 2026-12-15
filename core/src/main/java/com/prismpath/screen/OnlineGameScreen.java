@@ -65,7 +65,7 @@ public final class OnlineGameScreen extends ScreenAdapter {
     }
 
     private static BitmapFont pixelFont() {
-        BitmapFont f = new BitmapFont(Gdx.files.classpath(UiSkin.FOLDER + "pixel-font.fnt"));
+        BitmapFont f = new BitmapFont(Gdx.files.internal(UiSkin.FOLDER + "pixel-font.fnt"));
         f.getRegion().getTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         return f;
     }

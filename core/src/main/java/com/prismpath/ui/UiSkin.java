@@ -39,7 +39,7 @@ public final class UiSkin {
         skin.add("white", new Texture(pixel));
         pixel.dispose();
 
-        BitmapFont font = new BitmapFont(Gdx.files.classpath(FOLDER + "pixel-font.fnt"));
+        BitmapFont font = new BitmapFont(Gdx.files.internal(FOLDER + "pixel-font.fnt"));
         font.getRegion().getTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         skin.add("default-font", font);
         skin.add("default", new Label.LabelStyle(font, Color.WHITE));
@@ -75,7 +75,7 @@ public final class UiSkin {
         if (skin.has(key, Texture.class)) {
             return skin.get(key, Texture.class);
         }
-        Texture t = new Texture(Gdx.files.classpath(FOLDER + name + ".png"));
+        Texture t = new Texture(Gdx.files.internal(FOLDER + name + ".png"));
         t.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         skin.add(key, t);
         return t;

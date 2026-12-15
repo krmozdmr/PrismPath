@@ -3,6 +3,7 @@ package com.prismpath.level;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import com.prismpath.model.Level;
+import com.prismpath.util.GwtIncompatible;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -37,9 +38,24 @@ public final class LevelCatalog {
         this.names = Collections.unmodifiableList(n);
     }
 
-    /** Liest Index und Level vom Klassenpfad und prüft jedes Level einmal. */
+    /** Liest Dateien des Spiels, z. B. über {@code Gdx.files.internal}. */
+    public interface FileReader {
+        /** @return Inhalt der Datei als Text */
+        String read(String path);
+    }
+
+    /**
+     * Liest Index und Level vom Klassenpfad und prüft jedes Level einmal; für
+     * Server und Tests, die ohne libGDX-Dateisystem laufen.
+     */
+    @GwtIncompatible
     public static LevelCatalog load() {
-        JsonValue index = new JsonReader().parse(read(FOLDER + "index.json"));
+        return load(LevelCatalog::readClasspath);
+    }
+
+    /** Liest Index und Level mit {@code reader} und prüft jedes Level einmal. */
+    public static LevelCatalog load(FileReader reader) {
+        JsonValue index = new JsonReader().parse(reader.read(FOLDER + "index.json"));
         if (index == null || !index.isArray() || index.size == 0) {
             throw new LevelFormatException("levels/index.json muss eine nicht leere Liste sein");
         }
@@ -48,7 +64,7 @@ public final class LevelCatalog {
         for (JsonValue entry : index) {
             String file = entry.asString();
             files.add(file);
-            String text = read(FOLDER + file);
+            String text = reader.read(FOLDER + file);
             try {
                 LevelLoader.parse(text);
             } catch (LevelFormatException e) {
@@ -75,7 +91,8 @@ public final class LevelCatalog {
         return LevelLoader.parse(json.get(index));
     }
 
-    private static String read(String path) {
+    @GwtIncompatible
+    private static String readClasspath(String path) {
         try (InputStream in = LevelCatalog.class.getClassLoader().getResourceAsStream(path)) {
             if (in == null) {
                 throw new LevelFormatException("Datei fehlt: " + path);

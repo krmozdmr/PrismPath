@@ -99,8 +99,15 @@ ein. Jeder steuert seinen eigenen Roboter mit WASD/Leertaste/Q/E oder
 Pfeilen/M/Ö/Ç. Ein anderer Server: Umgebungsvariable
 `PRISMPATH_SERVER=wss://example.org/ws`.
 
-`STATIC_DIR` zeigt optional auf die Web-Version des Spiels, die der Server dann
-unter `/` ausliefert. `/healthz` antwortet mit `ok`.
+### Web-Version
+
+```bash
+./gradlew html:dist                                   # GWT, dauert 1-2 Minuten
+STATIC_DIR=html/build/dist ./gradlew server:run       # Spiel unter http://localhost:8080
+```
+
+Die Seite verbindet sich mit dem Server, von dem sie geladen wurde (`/ws`).
+`./gradlew build` übersetzt die Web-Version nicht mit. `/healthz` antwortet mit `ok`.
 
 ## Projektstruktur
 
@@ -110,6 +117,7 @@ PrismPath/
 │   └── net/   Nachrichten für das Online-Spiel
 ├── lwjgl3/    Desktop-Starter
 ├── server/    Online-Server (Räume, WebSocket)
+├── html/      Web-Version (GWT)
 └── gradle/    Gradle-Wrapper
 ```
 

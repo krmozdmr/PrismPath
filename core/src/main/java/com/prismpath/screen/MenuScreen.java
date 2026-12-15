@@ -94,6 +94,8 @@ public final class MenuScreen extends ScreenAdapter {
                 Gdx.app.exit();
             }
         });
+        // im Browser lässt sich das Spiel nicht beenden, nur der Tab schließen
+        quit.setVisible(Gdx.app.getType() != com.badlogic.gdx.Application.ApplicationType.WebGL);
         stage.addActor(quit);
         ui.label("KOOPERATIVES LICHTRÄTSEL FÜR ZWEI", 0, 42, 1280, 24, 0.9f,
             Color.valueOf("b1c7cd"), Align.center);
@@ -116,7 +118,7 @@ public final class MenuScreen extends ScreenAdapter {
 
     /** Roboter von vorn, der leicht auf und ab schwebt; {@code phase} versetzt die beiden. */
     private void robot(String name, float x, float y, float phase) {
-        Texture sheet = new Texture(Gdx.files.classpath("characters/" + name + "/idle.png"));
+        Texture sheet = new Texture(Gdx.files.internal("characters/" + name + "/idle.png"));
         sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         skin.add("robot-" + name, sheet);
         int s = sheet.getHeight();

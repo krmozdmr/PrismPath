@@ -22,7 +22,7 @@ public final class MenuMusic implements Disposable {
     public MenuMusic() {
         prefs = Gdx.app.getPreferences(PREFS);
         enabled = prefs.getBoolean(KEY, true);
-        music = Gdx.audio.newMusic(Gdx.files.classpath("audio/menu.wav"));
+        music = Gdx.audio.newMusic(Gdx.files.internal("audio/menu.wav"));
         music.setLooping(true);
         music.setVolume(0.35f);
     }
