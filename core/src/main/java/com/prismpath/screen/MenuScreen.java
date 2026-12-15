@@ -74,7 +74,7 @@ public final class MenuScreen extends ScreenAdapter {
         TextButton play = new TextButton("SPIELEN", skin, "plate");
         play.getLabel().setFontScale(2f);
         play.setBounds(460, 108, 360, 108);
-        play.addListener(Ui.navigate(game::showLevelSelect));
+        play.addListener(Ui.navigate(game::showPackSelect));
         stage.addActor(play);
 
         TextButton quit = new TextButton("BEENDEN", skin, "plate");

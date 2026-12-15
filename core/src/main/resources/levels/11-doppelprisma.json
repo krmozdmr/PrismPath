@@ -1,0 +1,33 @@
+{
+  "name": "Doppelprisma",
+  "width": 1600,
+  "height": 900,
+  "border": 20,
+  "walls": [
+    { "x": 900,  "y": 140, "w": 20,  "h": 620 },
+    { "x": 20,   "y": 440, "w": 180, "h": 20 },
+    { "x": 1120, "y": 350, "w": 20,  "h": 200 }
+  ],
+  "door": { "side": "right", "at": 450 },
+  "objects": [
+    { "type": "source", "x": 60,   "y": 700, "angle": 0,   "color": "WHITE" },
+    { "type": "source", "x": 60,   "y": 200, "angle": 0,   "color": "WHITE" },
+    { "type": "prism",  "x": 300,  "y": 700, "movable": false, "rotatable": false },
+    { "type": "prism",  "x": 300,  "y": 200, "movable": false, "rotatable": false },
+    { "type": "mixer",  "x": 700,  "y": 700, "angle": 90,  "movable": false, "rotatable": false },
+    { "type": "mixer",  "x": 700,  "y": 200, "angle": 270, "movable": false, "rotatable": false },
+    { "type": "mixer",  "x": 600,  "y": 450, "angle": 0,   "movable": false, "rotatable": false },
+    { "type": "mirror", "x": 450,  "y": 550, "angle": 0, "movable" : true, "rotatable" : false },
+    { "type": "mirror", "x": 550,  "y": 350, "angle": 0, "movable" : true, "rotatable" : false },
+    { "type": "mirror", "x": 450,  "y": 320, "angle": 0 },
+    { "type": "mirror", "x": 800,  "y": 600, "angle": 0 },
+    { "type": "mirror", "x": 1000, "y": 650, "angle": 0 },
+    { "type": "mirror", "x": 1000, "y": 250, "angle": 0 },
+    { "type": "mirror", "x": 1450, "y": 778, "angle": 125.8, "movable": false },
+    { "type": "mirror", "x": 1450, "y": 190, "angle": 59.7,  "movable": false },
+    { "type": "target", "x": 1300, "y": 600, "color": "YELLOW" },
+    { "type": "target", "x": 1300, "y": 300, "color": "CYAN" },
+    { "type": "target", "x": 820,  "y": 450, "color": "MAGENTA" }
+  ],
+  "players": [ { "x": 150, "y": 600 }, { "x": 150, "y": 300 } ]
+}

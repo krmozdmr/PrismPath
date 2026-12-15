@@ -5,12 +5,17 @@ import com.badlogic.gdx.Screen;
 import com.prismpath.level.LevelCatalog;
 import com.prismpath.screen.GameScreen;
 import com.prismpath.screen.LevelSelectScreen;
+import com.prismpath.screen.PackSelectScreen;
 import com.prismpath.screen.MenuScreen;
 import com.prismpath.ui.MenuMusic;
 
 /** Einstiegspunkt des Spiels; wechselt zwischen Menü, Levelauswahl und Spiel. */
 public class PrismPathGame extends Game {
 
+    /** Anzahl Level pro Paket. */
+    public static final int PACK_SIZE = 8;
+
+    private int pack;
     private LevelCatalog catalog;
     private MenuMusic music;
 
@@ -33,11 +38,25 @@ public class PrismPathGame extends Game {
         change(new MenuScreen(this), true);
     }
 
+    public int pack() {
+        return pack;
+    }
+
+    public void showPackSelect() {
+        change(new PackSelectScreen(this), true);
+    }
+
+    public void showPack(int number) {
+        pack = number;
+        showLevelSelect();
+    }
+
     public void showLevelSelect() {
         change(new LevelSelectScreen(this), true);
     }
 
     public void startLevel(int index) {
+        pack = index / PACK_SIZE;
         change(new GameScreen(this, index), false);
     }
 

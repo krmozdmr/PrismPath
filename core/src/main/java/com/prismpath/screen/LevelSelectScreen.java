@@ -44,18 +44,20 @@ public final class LevelSelectScreen extends ScreenAdapter {
         ui.plate(0, 0, 1280, 68, new Color(0.02f, 0.04f, 0.075f, 0.88f));
         ui.label("Prism Path", 32, 640, 600, 34, 1.2f, UiSkin.TEXT, Align.left);
         ui.label("LEVEL", 908, 640, 340, 30, 0.85f, Color.valueOf("88a9b8"), Align.right);
-        ui.label("LEVEL WÄHLEN", 0, 526, 1280, 68, 3f, UiSkin.TEXT, Align.center);
+        ui.label(game.pack() == 0 ? "STARTER" : "FORTGESCHRITTEN", 0, 526, 1280, 68, 3f, UiSkin.TEXT, Align.center);
         ui.label("GEMEINSAM LÖSEN. DAS LICHT INS ZIEL BRINGEN.", 0, 487, 1280, 30, 0.85f,
             UiSkin.MUTED, Align.center);
 
         LevelCatalog catalog = game.catalog();
         NinePatchDrawable frame = skin.get("plate", NinePatchDrawable.class);
         Texture white = skin.get("white", Texture.class);
-        int rows = (catalog.size() + PER_ROW - 1) / PER_ROW;
+        int first = game.pack() * PrismPathGame.PACK_SIZE;
+        int count = Math.min(PrismPathGame.PACK_SIZE, catalog.size() - first);
+        int rows = (count + PER_ROW - 1) / PER_ROW;
         float cardH = rows > 1 ? 200 : 278;
-        for (int i = 0; i < catalog.size(); i++) {
+        for (int i = 0; i < count; i++) {
             int row = i / PER_ROW;
-            int inRow = Math.min(PER_ROW, catalog.size() - row * PER_ROW);
+            int inRow = Math.min(PER_ROW, count - row * PER_ROW);
             float x = (1280 - inRow * CARD_W - (inRow - 1) * GAP) / 2f + (i % PER_ROW) * (CARD_W + GAP);
             float y = 192 + (rows - 1 - row) * (cardH + 16) - (rows > 1 ? 40 : 0);
             Color accent = Color.valueOf(ACCENTS[i % ACCENTS.length]);
@@ -67,14 +69,14 @@ public final class LevelSelectScreen extends ScreenAdapter {
             Button card = new Button(style);
             card.setBounds(x, y, CARD_W, cardH);
             card.pad(18, 16, 18, 16);
-            final int index = i;
+            final int index = first + i;
             card.addListener(Ui.navigate(() -> game.startLevel(index)));
 
-            Label number = new Label(Integer.toString(i + 1), skin);
+            Label number = new Label(Integer.toString(index + 1), skin);
             number.setColor(accent);
             number.setFontScale(2.4f);
             number.setTouchable(Touchable.disabled);
-            Label name = new Label(catalog.name(i).toUpperCase(Locale.ROOT), skin);
+            Label name = new Label(catalog.name(index).toUpperCase(Locale.ROOT), skin);
             name.setColor(Color.valueOf("d9e8e9"));
             name.setFontScale(0.85f);
             name.setAlignment(Align.right);
@@ -82,7 +84,7 @@ public final class LevelSelectScreen extends ScreenAdapter {
             name.setTouchable(Touchable.disabled);
             card.add(number).width(48).left();
             card.add(name).growX().right().row();
-            card.add(new LevelPreview(catalog.create(i), white)).colspan(2)
+            card.add(new LevelPreview(catalog.create(index), white)).colspan(2)
                 .size(CARD_W - 32, cardH - 120).padTop(8).padBottom(10).row();
             Label enter = new Label("STARTEN", skin);
             enter.setFontScale(0.85f);
@@ -95,10 +97,10 @@ public final class LevelSelectScreen extends ScreenAdapter {
         TextButton back = new TextButton("ZURÜCK", skin, "plate");
         back.getLabel().setFontScale(1.4f);
         back.setBounds(108, 94, 220, 70);
-        back.addListener(Ui.navigate(game::showMenu));
+        back.addListener(Ui.navigate(game::showPackSelect));
         stage.addActor(back);
         ui.label("LEVEL ANKLICKEN ZUM STARTEN", 380, 112, 792, 28, 0.85f, UiSkin.MUTED, Align.right);
-        ui.label("ESC: HAUPTMENÜ", 0, 24, 1280, 24, 0.75f, Color.valueOf("88a9b8"), Align.center);
+        ui.label("ESC: PAKETAUSWAHL", 0, 24, 1280, 24, 0.75f, Color.valueOf("88a9b8"), Align.center);
 
         stage.addListener(new InputListener() {
             private boolean done;
@@ -107,7 +109,7 @@ public final class LevelSelectScreen extends ScreenAdapter {
             public boolean keyDown(InputEvent event, int keycode) {
                 if (keycode == Input.Keys.ESCAPE && !done) {
                     done = true;
-                    Gdx.app.postRunnable(game::showMenu);
+                    Gdx.app.postRunnable(game::showPackSelect);
                     return true;
                 }
                 return false;
