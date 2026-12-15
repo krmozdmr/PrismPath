@@ -81,12 +81,29 @@ cd PrismPath
 
 Unter Windows `gradlew.bat` statt `./gradlew` verwenden.
 
+### Online-Server (in Arbeit)
+
+Der Server rechnet das Spiel mit derselben Logik aus `core` und schickt den
+Clients Snapshots über WebSocket (`/ws`). Räume haben einen 5-stelligen Code und
+genau zwei Plätze. Nachrichtenformat: `core/.../net/Protocol.java`.
+
+```bash
+./gradlew server:run                 # startet auf Port 8080
+PORT=9000 ./gradlew server:run       # anderer Port
+./gradlew server:installDist         # startfertig in server/build/install/server
+```
+
+`STATIC_DIR` zeigt optional auf die Web-Version des Spiels, die der Server dann
+unter `/` ausliefert. `/healthz` antwortet mit `ok`.
+
 ## Projektstruktur
 
 ```
 PrismPath/
 ├── core/      Spiellogik, Darstellung, Screens (plattformunabhängig)
+│   └── net/   Nachrichten für das Online-Spiel
 ├── lwjgl3/    Desktop-Starter
+├── server/    Online-Server (Räume, WebSocket)
 └── gradle/    Gradle-Wrapper
 ```
 
