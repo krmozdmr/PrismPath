@@ -93,6 +93,12 @@ PORT=9000 ./gradlew server:run       # anderer Port
 ./gradlew server:installDist         # startfertig in server/build/install/server
 ```
 
+Online spielen (Desktop): Server starten, dann `./gradlew lwjgl3:run` und im
+Hauptmenü **ONLINE** wählen. Einer erstellt einen Raum, der andere tippt den Code
+ein. Jeder steuert seinen eigenen Roboter mit WASD/Leertaste/Q/E oder
+Pfeilen/M/Ö/Ç. Ein anderer Server: Umgebungsvariable
+`PRISMPATH_SERVER=wss://example.org/ws`.
+
 `STATIC_DIR` zeigt optional auf die Web-Version des Spiels, die der Server dann
 unter `/` ausliefert. `/healthz` antwortet mit `ok`.
 
