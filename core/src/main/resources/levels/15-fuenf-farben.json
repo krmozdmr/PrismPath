@@ -1,0 +1,31 @@
+{
+  "name": "Fünf Farben",
+  "width": 1600,
+  "height": 900,
+  "border": 20,
+  "door": { "side": "right", "at": 450 },
+  "walls": [
+    { "x": 700,  "y": 240, "w": 300, "h": 20 },
+    { "x": 800,  "y": 420, "w": 250, "h": 20 },
+    { "x": 1090, "y": 150, "w": 20,  "h": 140 },
+    { "x": 1090, "y": 380, "w": 20,  "h": 100 },
+    { "x": 1090, "y": 580, "w": 20,  "h": 140 },
+    { "x": 1290, "y": 150, "w": 20,  "h": 150 },
+    { "x": 1290, "y": 600, "w": 20,  "h": 140 }
+  ],
+  "objects": [
+    { "type": "source", "x": 60,   "y": 700, "angle": 0, "color": "WHITE" },
+    { "type": "source", "x": 60,   "y": 200, "angle": 0, "color": "WHITE" },
+    { "type": "prism",  "x": 200,  "y": 500, "movable": true, "rotatable": true },
+    { "type": "prism",  "x": 200,  "y": 380, "movable": true, "rotatable": true },
+    { "type": "mixer",  "x": 440,  "y": 65,  "angle": 0, "movable": false, "rotatable": false },
+    { "type": "mirror", "x": 450,  "y": 250, "angle": 0 },
+    { "type": "mirror", "x": 750,  "y": 500, "angle": 0 },
+    { "type": "target", "x": 1450, "y": 480, "color": "RED" },
+    { "type": "target", "x": 1450, "y": 820, "color": "GREEN" },
+    { "type": "target", "x": 500, "y": 600, "color": "BLUE" },
+    { "type": "target", "x": 1450, "y": 80,  "color": "YELLOW" },
+    { "type": "target", "x": 1450, "y": 350, "color": "BLUE" }
+  ],
+  "players": [ { "x": 120, "y": 600 }, { "x": 120, "y": 300 } ]
+}
