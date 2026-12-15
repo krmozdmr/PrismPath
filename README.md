@@ -109,6 +109,8 @@ STATIC_DIR=html/build/dist ./gradlew server:run       # Spiel unter http://local
 Die Seite verbindet sich mit dem Server, von dem sie geladen wurde (`/ws`).
 `./gradlew build` übersetzt die Web-Version nicht mit. `/healthz` antwortet mit `ok`.
 
+Einen eigenen Online-Server betreiben: siehe [deploy/README.md](deploy/README.md).
+
 ## Projektstruktur
 
 ```
@@ -118,6 +120,7 @@ PrismPath/
 ├── lwjgl3/    Desktop-Starter
 ├── server/    Online-Server (Räume, WebSocket)
 ├── html/      Web-Version (GWT)
+├── deploy/    Skripte für den eigenen Online-Server
 └── gradle/    Gradle-Wrapper
 ```
 
