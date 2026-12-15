@@ -21,7 +21,7 @@ class LevelCatalogTest {
 
     @Test
     void levelInDerReihenfolgeDesIndex() {
-        assertEquals(catalog.size()>=4);
+        assertTrue(catalog.size() >= 4);
         assertEquals("Erstes Licht", catalog.name(0));
         assertEquals("Regenbogen", catalog.name(1));
         assertEquals("Mischpult", catalog.name(2));
