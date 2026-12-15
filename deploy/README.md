@@ -49,18 +49,19 @@ Nur bauen, ohne hochzuladen: `-BuildOnly` (Archiv in `build\deploy`).
 
 ## Neben einer anderen Seite auf demselben Server
 
-Der Dienst nutzt intern Port 8090 (änderbar mit `-Port`). Caddy bekommt eine
-eigene Datei `/etc/caddy/prismpath.caddy`, die im `Caddyfile` per `import`
-eingebunden wird; andere Seiten im `Caddyfile` bleiben unverändert.
-Schreibt ein anderes Skript das `Caddyfile` komplett neu, ist die
-`import`-Zeile weg: dann `deploy.ps1` noch einmal ausführen.
+Der Dienst nutzt intern Port 8095 (änderbar mit `-Port`); ist der Port schon
+von einem anderen Programm belegt, bricht die Installation ab. Caddy bekommt
+eine eigene Datei: `/etc/caddy/sites/prismpath`, wenn das `Caddyfile` den
+Ordner `/etc/caddy/sites/*` einbindet, sonst `/etc/caddy/prismpath.caddy` mit
+einer `import`-Zeile. Andere Seiten bleiben unverändert; Caddy wird nur nach
+`caddy validate` neu geladen (reload, kein Neustart).
 
 ## Nachsehen
 
 ```bash
 journalctl -u prismpath -f       # Spielserver
 journalctl -u caddy -f           # HTTPS, Zertifikat
-curl http://127.0.0.1:8090/healthz
+curl http://127.0.0.1:8095/healthz
 ```
 
 Desktop-Version gegen diesen Server: Umgebungsvariable

@@ -13,7 +13,7 @@
 set -euo pipefail
 
 ARCHIVE="${1:?Aufruf: sudo DOMAIN=... bash $0 prismpath.tar.gz}"
-PORT="${PORT:-8090}"
+PORT="${PORT:-8095}"
 APP=/opt/prismpath
 CONF=/etc/prismpath
 SERVICE=prismpath
@@ -74,6 +74,10 @@ ls -1dt "$APP"/releases/* | tail -n +$((KEEP_RELEASES + 1)) | xargs -r rm -rf
 rm -f "$ARCHIVE"
 
 step "Dienst $SERVICE (Port $PORT, nur lokal)"
+# Auf dem Server laufen andere Dienste: nie einen fremden Port übernehmen
+if ! systemctl is-active -q $SERVICE && ss -ltn | grep -q ":$PORT "; then
+  die "Port $PORT ist schon belegt ($(ss -ltnp | grep ":$PORT " | grep -o 'users:(("[^"]*"' | cut -d'"' -f2)); anderen Port mit PORT=... wählen"
+fi
 cat > /etc/systemd/system/$SERVICE.service <<UNIT
 [Unit]
 Description=PrismPath game server
@@ -143,23 +147,33 @@ if [ -n "$DOMAIN" ]; then
     open_port 80
     open_port 443
   fi
-  # eigene Datei, damit andere Seiten im Caddyfile (z. B. Fight) bleiben
-  cat > /etc/caddy/prismpath.caddy <<CADDY
-$DOMAIN {
+  # eigene Datei, damit andere Seiten auf dem Server bleiben
+  site="$DOMAIN {
 	encode gzip
 	reverse_proxy 127.0.0.1:$PORT
-}
-CADDY
+}"
   touch /etc/caddy/Caddyfile
-  if ! grep -qxF 'import /etc/caddy/prismpath.caddy' /etc/caddy/Caddyfile; then
-    printf '\nimport /etc/caddy/prismpath.caddy\n' >> /etc/caddy/Caddyfile
+  if grep -qxF 'import /etc/caddy/sites/*' /etc/caddy/Caddyfile; then
+    # Server mit einer Datei pro Seite in /etc/caddy/sites/
+    printf '%s\n' "$site" > /etc/caddy/sites/prismpath
+    sed -i '\|^import /etc/caddy/prismpath.caddy$|d' /etc/caddy/Caddyfile
+    rm -f /etc/caddy/prismpath.caddy
+  else
+    printf '%s\n' "$site" > /etc/caddy/prismpath.caddy
+    if ! grep -qxF 'import /etc/caddy/prismpath.caddy' /etc/caddy/Caddyfile; then
+      printf '\nimport /etc/caddy/prismpath.caddy\n' >> /etc/caddy/Caddyfile
+    fi
   fi
-  caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
+  # erst prüfen: eine kaputte Konfiguration darf die anderen Seiten nicht stören
+  caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 \
+    || die "Caddy-Konfiguration ungültig: caddy validate --config /etc/caddy/Caddyfile"
   systemctl enable -q caddy
-  systemctl reload caddy 2>/dev/null || systemctl restart caddy
-  echo "Hinweis: Ein Skript, das /etc/caddy/Caddyfile komplett neu schreibt"
-  echo "(z. B. setup.sh von Fight), entfernt die import-Zeile. Danach dieses"
-  echo "Skript noch einmal ausführen oder die Zeile wieder anhängen."
+  if systemctl is-active -q caddy; then
+    # reload hält laufende Verbindungen der anderen Seiten; kein restart
+    systemctl reload caddy || die "Caddy reload fehlgeschlagen: journalctl -u caddy -n 50"
+  else
+    systemctl start caddy
+  fi
 fi
 
 step "Fertig"
