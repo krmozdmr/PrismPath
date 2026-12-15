@@ -20,7 +20,7 @@ param(
     [Parameter(Mandatory = $true)] [string] $Server,
     [Parameter(Mandatory = $true)] [string] $Key,
     [string] $Domain = "",
-    [int] $Port = 8090,
+    [int] $Port = 8095,
     # nur bauen und packen, nichts hochladen
     [switch] $BuildOnly
 )
