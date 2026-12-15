@@ -1,0 +1,60 @@
+// Web-Version: übersetzt core und den Browser-Starter mit GWT nach JavaScript.
+//   ./gradlew html:dist      fertige Seite in html/build/dist
+//   der Server liefert sie aus: STATIC_DIR=html/build/dist ./gradlew server:run
+
+ext {
+    gwtVersion = '2.11.0'
+}
+
+configurations {
+    gwt
+}
+
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx-backend-gwt:$gdxVersion"
+
+    gwt "org.gwtproject:gwt-dev:$gwtVersion"
+    gwt "org.gwtproject:gwt-user:$gwtVersion"
+    gwt "com.badlogicgames.gdx:gdx:$gdxVersion:sources"
+    gwt "com.badlogicgames.gdx:gdx-backend-gwt:$gdxVersion"
+    gwt "com.badlogicgames.gdx:gdx-backend-gwt:$gdxVersion:sources"
+}
+
+def warDir = layout.buildDirectory.dir('war')
+def distDir = layout.buildDirectory.dir('dist')
+
+tasks.register('compileWeb', JavaExec) {
+    group = 'build'
+    description = 'Übersetzt das Spiel mit GWT nach JavaScript.'
+    dependsOn ':core:classes', 'classes'
+    inputs.files(sourceSets.main.java.srcDirs, project(':core').sourceSets.main.allSource)
+    outputs.dir(warDir)
+    // der Asset-Generator von libGDX liest gdx.assetpath relativ zu diesem Ordner
+    workingDir = projectDir
+    mainClass = 'com.google.gwt.dev.Compiler'
+    classpath = files(sourceSets.main.java.srcDirs) +
+        files(project(':core').sourceSets.main.java.srcDirs) +
+        files(project(':core').sourceSets.main.resources.srcDirs) +
+        sourceSets.main.compileClasspath +
+        configurations.gwt
+    maxHeapSize = '2g'
+    jvmArgs "-Dgwt.persistentunitcachedir=${layout.buildDirectory.dir('gwt-unitCache').get().asFile.absolutePath}"
+    args = ['-war', warDir.get().asFile.absolutePath,
+            '-style', 'OBFUSCATED',
+            '-optimize', '9',
+            '-localWorkers', '2',
+            '-failOnError',
+            '-setProperty', "gdx.assetoutputpath=${warDir.get().asFile.absolutePath.replace('\\', '/')}/",
+            'com.prismpath.html.GdxDefinition']
+}
+
+tasks.register('dist', Sync) {
+    group = 'build'
+    description = 'Fertige Web-Version in build/dist.'
+    dependsOn 'compileWeb'
+    from warDir
+    from 'webapp'
+    into distDir
+    exclude 'WEB-INF/**'
+}

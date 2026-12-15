@@ -1,0 +1,35 @@
+{
+  "name": "Ende?",
+  "width": 1600,
+  "height": 900,
+  "border": 20,
+  "door": { "side": "right", "at": 450 },
+  "walls": [
+    { "x": 460,  "y": 20,  "w": 20,  "h": 260 },
+    { "x": 460,  "y": 420, "w": 20,  "h": 460 },
+    { "x": 880,  "y": 160, "w": 20,  "h": 220 },
+    { "x": 880,  "y": 520, "w": 20,  "h": 220 },
+    { "x": 1160, "y": 250, "w": 20,  "h": 400 }
+  ],
+  "objects": [
+    { "type": "source", "x": 60,   "y": 720, "angle": 0, "color": "WHITE" },
+    { "type": "source", "x": 60,   "y": 180, "angle": 0, "color": "WHITE" },
+    { "type": "prism",  "x": 260,  "y": 720, "movable": true,  "rotatable": true },
+    { "type": "prism",  "x": 260,  "y": 180, "movable": true,  "rotatable": true },
+    { "type": "mixer",  "x": 680,  "y": 680, "angle": 0, "movable": true, "rotatable": false },
+    { "type": "mixer",  "x": 680,  "y": 220, "angle": 0, "movable": true,  "rotatable": true },
+    { "type": "mirror", "x": 560,  "y": 760, "angle": 0 },
+    { "type": "mirror", "x": 560,  "y": 560, "angle": 0 },
+    { "type": "mirror", "x": 560,  "y": 140, "angle": 0 },
+    { "type": "mirror", "x": 1020, "y": 660, "angle": 0 },
+    { "type": "mirror", "x": 1020, "y": 240, "angle": 0 },
+    { "type": "target", "x": 1450, "y": 760, "color": "CYAN" },
+    { "type": "target", "x": 1020, "y": 460, "color": "RED" },
+    { "type": "target", "x": 1450, "y": 460, "color": "GREEN" },
+    { "type": "target", "x": 1450, "y": 160, "color": "MAGENTA" }
+  ],
+  "players": [
+    { "x": 160, "y": 620 },
+    { "x": 160, "y": 280 }
+  ]
+}

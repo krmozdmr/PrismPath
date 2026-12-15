@@ -1,0 +1,33 @@
+{
+  "name": "Weißes Licht",
+  "width": 1600,
+  "height": 900,
+  "border": 20,
+  "walls": [
+    { "x": 150,  "y": 150, "w": 20,  "h": 350 },
+    { "x": 200,  "y": 710, "w": 600, "h": 20 },
+    { "x": 640,  "y": 300, "w": 20,  "h": 120 },
+    { "x": 640,  "y": 480, "w": 20,  "h": 110 },
+    { "x": 1020, "y": 160, "w": 20,  "h": 240 },
+    { "x": 1020, "y": 650, "w": 20,  "h": 120 },
+    { "x": 1200, "y": 190, "w": 250, "h": 20 },
+    { "x": 1250, "y": 680, "w": 330, "h": 20 }
+  ],
+  "door": { "side": "right", "at": 450 },
+  "objects": [
+    { "type": "source", "x": 60,   "y": 820, "angle": 0,   "color": "RED" },
+    { "type": "source", "x": 1540, "y": 80,  "angle": 180, "color": "GREEN" },
+    { "type": "source", "x": 60,   "y": 620, "angle": 0,   "color": "BLUE" },
+    { "type": "mixer",  "x": 900,  "y": 450, "angle": 0, "movable": false, "rotatable": false },
+    { "type": "mirror", "x": 100,  "y": 700, "angle": 135.3, "rotatable": false },
+    { "type": "mirror", "x": 400,  "y": 500, "angle": 68.3,  "rotatable": false },
+    { "type": "mirror", "x": 750,  "y": 350, "angle": 148.4, "rotatable": false },
+    { "type": "mirror", "x": 780,  "y": 650, "angle": 76.4,  "rotatable": false },
+    { "type": "mirror", "x": 1200, "y": 750, "angle": 94.7,  "rotatable": false },
+    { "type": "mirror", "x": 1300, "y": 300, "angle": 20.6,  "rotatable": false },
+    { "type": "mirror", "x": 1150, "y": 150, "angle": 169.9, "rotatable": false },
+    { "type": "mirror", "x": 400,  "y": 180, "angle": 151.8, "rotatable": false },
+    { "type": "target", "x": 1450, "y": 450, "color": "WHITE" }
+  ],
+  "players": [ { "x": 100, "y": 350 }, { "x": 1100, "y": 350 } ]
+}
