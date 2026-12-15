@@ -4,9 +4,11 @@ Ein kooperatives 2-Spieler-Rätselspiel in Draufsicht, entwickelt mit Java und l
 Die Spieler bewegen sich frei durch das Level, tragen und drehen Spiegel und Prismen und
 lenken das Licht so, dass jedes Ziel in genau seiner Farbe leuchtet.
 
-> **Stand:** FA01 bis FA05 sind spielbar umgesetzt, mit Pixel-Art: Hauptmenü,
-> Levelauswahl, vier Level aus JSON-Dateien, Teleporter und lokales Spiel zu
-> zweit. Das Online-Spiel (FA06) ist entworfen, aber noch nicht umgesetzt.
+**Im Browser spielen: https://prismpath.duckdns.org** (online zu zweit, ohne Installation)
+
+> **Stand:** FA01 bis FA06 sind spielbar umgesetzt, mit Pixel-Art: Hauptmenü,
+> Levelauswahl, 16 Level aus JSON-Dateien, Teleporter, lokales Spiel zu zweit
+> an einer Tastatur und Online-Spiel zu zweit (Desktop und Browser).
 
 ## Architektur
 
@@ -20,7 +22,9 @@ Die Spiellogik braucht kein Fenster und wird mit Unit-Tests geprüft.
 | Spiellogik          | `model`, `light` | Level mit allen Objekten; Lichtstrahlen, Farben, Levelende |
 | Darstellung         | `render`         | Zeichnet Level, Strahlen und Figuren; ändert nie den Zustand |
 | Level-Verwaltung    | `level`          | Liest Level aus JSON-Dateien im Ordner `levels/`         |
-| Netzwerk (geplant)  | `net`            | Online-Spiel im LAN über KryoNet                         |
+| Netzwerk            | `net`            | Nachrichten und Online-Sitzung (WebSocket, JSON)         |
+| Server              | Modul `server`   | Rechnet das Online-Spiel mit derselben Spiellogik        |
+| Web-Version         | Modul `html`     | Browser-Starter (GWT)                                    |
 
 Alle Pakete liegen unter `com.prismpath`.
 
@@ -48,6 +52,18 @@ man. Platten ohne hellen Punkt in der Mitte sind nur Ankunft.
 
 Das Spiel startet im Hauptmenü; **Spielen** öffnet die Levelauswahl. Die Menümusik
 lässt sich im Hauptmenü ein- und ausschalten; die Wahl bleibt gespeichert.
+
+### Online spielen
+
+1. https://prismpath.duckdns.org öffnen (oder im Desktop-Spiel **Online** wählen).
+2. **Online** → **Raum erstellen**. Der 5-stellige Raumcode erscheint.
+3. Den Code an den Mitspieler schicken; er tippt ihn ein und wählt **Beitreten**.
+4. Sobald beide da sind, wählt einer das Level und startet.
+
+Online steuert jeder seinen eigenen Roboter, wahlweise mit W A S D / Leertaste /
+Q / E oder Pfeiltasten / M / Ö / Ç. **R** startet das Level für beide neu, **Esc**
+verlässt den Raum. Verlässt der Mitspieler den Raum, wartet man im selben Raum
+auf ihn.
 
 ### Grafik
 
@@ -81,7 +97,7 @@ cd PrismPath
 
 Unter Windows `gradlew.bat` statt `./gradlew` verwenden.
 
-### Online-Server (in Arbeit)
+### Online-Server
 
 Der Server rechnet das Spiel mit derselben Logik aus `core` und schickt den
 Clients Snapshots über WebSocket (`/ws`). Räume haben einen 5-stelligen Code und
@@ -93,11 +109,10 @@ PORT=9000 ./gradlew server:run       # anderer Port
 ./gradlew server:installDist         # startfertig in server/build/install/server
 ```
 
-Online spielen (Desktop): Server starten, dann `./gradlew lwjgl3:run` und im
-Hauptmenü **ONLINE** wählen. Einer erstellt einen Raum, der andere tippt den Code
-ein. Jeder steuert seinen eigenen Roboter mit WASD/Leertaste/Q/E oder
-Pfeilen/M/Ö/Ç. Ein anderer Server: Umgebungsvariable
-`PRISMPATH_SERVER=wss://example.org/ws`.
+Lokal testen: Server starten, dann `./gradlew lwjgl3:run` und im Hauptmenü
+**Online** wählen; das Desktop-Spiel verbindet sich standardmäßig mit
+`ws://localhost:8080/ws`. Mit dem öffentlichen Server spielen:
+`PRISMPATH_SERVER=wss://prismpath.duckdns.org/ws ./gradlew lwjgl3:run`.
 
 ### Web-Version
 
