@@ -1,0 +1,22 @@
+apply plugin: 'application'
+
+application {
+    mainClass = 'com.prismpath.server.ServerMain'
+}
+
+dependencies {
+    implementation project(':core')
+    implementation 'io.javalin:javalin:6.3.0'
+    runtimeOnly 'org.slf4j:slf4j-simple:2.0.16'
+
+    testImplementation "org.junit.jupiter:junit-jupiter:$junitVersion"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+run {
+    workingDir = rootProject.file('.')
+}
