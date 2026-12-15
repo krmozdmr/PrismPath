@@ -1,5 +1,6 @@
 package com.prismpath;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Screen;
 import com.prismpath.level.LevelCatalog;
@@ -42,7 +43,7 @@ public class PrismPathGame extends Game {
 
     @Override
     public void create() {
-        catalog = LevelCatalog.load();
+        catalog = LevelCatalog.load(path -> Gdx.files.internal(path).readString("UTF-8"));
         music = new MenuMusic();
         showMenu();
     }

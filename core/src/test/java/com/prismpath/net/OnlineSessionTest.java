@@ -53,7 +53,8 @@ class OnlineSessionTest {
     private static final KeyInput NOTHING = (id, a) -> false;
 
     private final FakeClient client = new FakeClient();
-    private final OnlineSession session = new OnlineSession(client, "ws://test/ws");
+    private long clockMs;
+    private final OnlineSession session = new OnlineSession(client, "ws://test/ws", () -> clockMs);
 
     private void enterPlayingRoom(int myId) {
         client.listener.onOpen();
@@ -150,9 +151,10 @@ class OnlineSessionTest {
         session.update(0.016f, NOTHING, 1000);
         JsonValue ping = client.sentOfType(Protocol.PING).get(0);
         assertEquals(1000, ping.getInt("c"));
+        clockMs = 1042;
         client.listener.onMessage(Protocol.encodePong(1000));
+        assertEquals(42, session.pingMs(), "sofort beim Pong gemessen");
         session.update(0.016f, NOTHING, 1042);
-        assertEquals(42, session.pingMs());
         assertEquals(1, client.sentOfType(Protocol.PING).size(), "nicht öfter als alle 2 s");
         session.update(0.016f, NOTHING, 3000);
         assertEquals(2, client.sentOfType(Protocol.PING).size());

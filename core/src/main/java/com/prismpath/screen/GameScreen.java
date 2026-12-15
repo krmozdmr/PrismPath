@@ -69,7 +69,7 @@ public final class GameScreen extends ScreenAdapter {
 
     /** Pixelschrift des Menüs, mit scharfen Pixeln; nur ganzzahlig skalieren. */
     private static BitmapFont pixelFont() {
-        BitmapFont f = new BitmapFont(Gdx.files.classpath(UiSkin.FOLDER + "pixel-font.fnt"));
+        BitmapFont f = new BitmapFont(Gdx.files.internal(UiSkin.FOLDER + "pixel-font.fnt"));
         f.getRegion().getTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         return f;
     }

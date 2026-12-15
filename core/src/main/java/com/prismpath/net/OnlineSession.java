@@ -1,6 +1,7 @@
 package com.prismpath.net;
 
 import com.badlogic.gdx.utils.JsonValue;
+import com.badlogic.gdx.utils.TimeUtils;
 import com.prismpath.input.KeyInput;
 
 /**
@@ -30,7 +31,13 @@ public final class OnlineSession implements NetClient.Listener {
     /** Höchstens so viel Zeit wird nach einem Hänger nachgeholt. */
     static final float MAX_BACKLOG = 0.25f;
 
+    /** Uhr in Millisekunden; im Test steuerbar. */
+    public interface Clock {
+        long millis();
+    }
+
     private final NetClient client;
+    private final Clock clock;
     private State state = State.CONNECTING;
     private String closeReason = "";
     private String error = "";
@@ -44,11 +51,14 @@ public final class OnlineSession implements NetClient.Listener {
     private int pendingCount;
     /** Lange her, aber ohne Überlauf bei {@code now - lastPingAt}. */
     private long lastPingAt = Long.MIN_VALUE / 2;
-    /** Zeit aus dem letzten Pong, bis {@link #update} die Laufzeit ausrechnet; -1: keiner. */
-    private int pendingPong = -1;
 
     public OnlineSession(NetClient client, String url) {
+        this(client, url, TimeUtils::millis);
+    }
+
+    public OnlineSession(NetClient client, String url, Clock clock) {
         this.client = client;
+        this.clock = clock;
         client.connect(url, this);
     }
 
@@ -126,20 +136,13 @@ public final class OnlineSession implements NetClient.Listener {
      * schickt sie gebündelt, dazu ab und zu einen Ping.
      *
      * @param keys lokale Tasten; gelesen wird die eigene Figur ({@link #playerId()})
-     * @param nowMs eine Uhr in Millisekunden, z. B. {@code TimeUtils.millis()}
+     * @param nowMs dieselbe Uhr wie {@link Clock}, z. B. {@code TimeUtils.millis()}
      */
     public void update(float dt, KeyInput keys, long nowMs) {
         if (state == State.CLOSED || state == State.CONNECTING) {
             return;
         }
         int now = (int) (nowMs & Integer.MAX_VALUE);
-        if (pendingPong >= 0) {
-            int rtt = now - pendingPong;
-            if (rtt >= 0 && rtt < 60_000) {
-                pingMs = rtt;
-            }
-            pendingPong = -1;
-        }
         if (nowMs - lastPingAt >= PING_INTERVAL_MS) {
             lastPingAt = nowMs;
             client.send(Protocol.encodePing(now));
@@ -213,7 +216,11 @@ public final class OnlineSession implements NetClient.Listener {
                     }
                     break;
                 case Protocol.PONG:
-                    pendingPong = Protocol.requireInt(msg, "c");
+                    // gleich beim Eintreffen messen, nicht erst im nächsten Frame
+                    int rtt = (int) (clock.millis() & Integer.MAX_VALUE) - Protocol.requireInt(msg, "c");
+                    if (rtt >= 0 && rtt < 60_000) {
+                        pingMs = rtt;
+                    }
                     break;
                 default:
                     break;

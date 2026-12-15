@@ -27,8 +27,8 @@ public final class RobotSprites implements Disposable {
         final TextureRegion[][] walkFrames = new TextureRegion[4][RobotPose.WALK_FRAMES];
 
         Sheet(String folder) {
-            idle = new Texture(Gdx.files.classpath(folder + "/idle.png"));
-            walk = new Texture(Gdx.files.classpath(folder + "/walk.png"));
+            idle = new Texture(Gdx.files.internal(folder + "/idle.png"));
+            walk = new Texture(Gdx.files.internal(folder + "/walk.png"));
             int s = idle.getHeight();
             for (int i = 0; i < 8; i++) {
                 idleFrames[i] = new TextureRegion(idle, i * s, 0, s, s);

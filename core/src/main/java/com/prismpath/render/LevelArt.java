@@ -38,7 +38,7 @@ public final class LevelArt implements Disposable {
     }
 
     private Texture load(String path) {
-        Texture t = new Texture(Gdx.files.classpath(path));
+        Texture t = new Texture(Gdx.files.internal(path));
         t.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         textures.add(t);
         return t;

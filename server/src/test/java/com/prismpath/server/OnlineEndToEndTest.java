@@ -104,8 +104,8 @@ class OnlineEndToEndTest {
         String url = "ws://127.0.0.1:" + server.port() + "/ws";
         ca = new QueuedClient();
         cb = new QueuedClient();
-        a = new OnlineSession(ca, url);
-        b = new OnlineSession(cb, url);
+        a = new OnlineSession(ca, url, () -> clock);
+        b = new OnlineSession(cb, url, () -> clock);
     }
 
     @AfterEach
