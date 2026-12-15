@@ -76,6 +76,14 @@ public final class MenuScreen extends ScreenAdapter {
         play.setBounds(460, 108, 360, 108);
         play.addListener(Ui.navigate(game::showPackSelect));
         stage.addActor(play);
+        if (game.hasOnline()) {
+            play.setBounds(276, 108, 350, 108);
+            TextButton online = new TextButton("ONLINE", skin, "plate");
+            online.getLabel().setFontScale(2f);
+            online.setBounds(654, 108, 350, 108);
+            online.addListener(Ui.navigate(game::showOnlineLobby));
+            stage.addActor(online);
+        }
 
         TextButton quit = new TextButton("BEENDEN", skin, "plate");
         quit.getLabel().setFontScale(1.1f);
@@ -89,7 +97,9 @@ public final class MenuScreen extends ScreenAdapter {
         stage.addActor(quit);
         ui.label("KOOPERATIVES LICHTRÄTSEL FÜR ZWEI", 0, 42, 1280, 24, 0.9f,
             Color.valueOf("b1c7cd"), Align.center);
-        ui.label("SPIELEN: LEVEL WÄHLEN  -  ESC: BEENDEN", 0, 16, 1280, 22, 0.65f,
+        ui.label(game.hasOnline()
+            ? "SPIELEN: AN EINER TASTATUR  -  ONLINE: ÜBERS INTERNET  -  ESC: BEENDEN"
+            : "SPIELEN: LEVEL WÄHLEN  -  ESC: BEENDEN", 0, 16, 1280, 22, 0.65f,
             Color.valueOf("70949e"), Align.center);
 
         stage.addListener(new InputListener() {
