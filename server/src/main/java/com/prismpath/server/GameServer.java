@@ -61,9 +61,12 @@ public final class GameServer {
                 factory.setIdleTimeout(IDLE_TIMEOUT);
             });
             if (staticDir != null && Files.isDirectory(staticDir)) {
+                // echter Pfad: Jetty liefert nichts aus, was über einen Symlink
+                // erreicht wird (auf dem Server ist /opt/prismpath/current einer)
+                String dir = realPath(staticDir);
                 config.staticFiles.add(files -> {
                     files.hostedPath = "/";
-                    files.directory = staticDir.toAbsolutePath().toString();
+                    files.directory = dir;
                     files.location = Location.EXTERNAL;
                 });
             }
@@ -97,6 +100,14 @@ public final class GameServer {
         app.start(host, port);
         long period = TimeUnit.SECONDS.toNanos(1) / Protocol.TICK_RATE;
         loop.scheduleAtFixedRate(this::tick, period, period, TimeUnit.NANOSECONDS);
+    }
+
+    private static String realPath(Path dir) {
+        try {
+            return dir.toRealPath().toString();
+        } catch (java.io.IOException e) {
+            return dir.toAbsolutePath().toString();
+        }
     }
 
     /** Tatsächlicher Port (wichtig bei Port 0 im Test). */
