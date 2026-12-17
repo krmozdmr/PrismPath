@@ -121,6 +121,16 @@ final class Room {
         broadcastSnapshot();
     }
 
+    /** Beide zurück zur Levelauswahl; der Raum und beide Spieler bleiben. */
+    void back(int id) {
+        if (!clients.containsKey(id) || level == null) {
+            return;
+        }
+        level = null;
+        phase = isFull() ? Protocol.PHASE_LOBBY : Protocol.PHASE_WAITING;
+        broadcastRoom();
+    }
+
     void input(int id, Protocol.InputBatch batch) {
         if (clients.containsKey(id)) {
             queues[id].add(batch.firstSeq, batch.bits);

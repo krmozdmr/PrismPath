@@ -43,8 +43,32 @@ class RobotPoseTest {
         pose.update(pos, 0.05f);
         assertTrue(pose.isWalking());
         pose.update(pos, 0.05f);
-        assertFalse(pose.isWalking());
+        assertTrue(pose.isWalking(), "kurz nach dem Schritt läuft sie noch");
+        for (int i = 0; i < 3; i++) {
+            pose.update(pos, 0.05f);
+        }
+        assertFalse(pose.isWalking(), "nach " + RobotPose.WALK_GRACE + " s Stillstand steht sie");
         assertEquals(0, pose.walkFrame());
+    }
+
+    @Test
+    void onlineMitSeltenerenPositionenAlsFrames() {
+        // Online: 60 Frames, aber nur 30 neue Positionen pro Sekunde
+        RobotPose pose = new RobotPose();
+        Vector2 pos = new Vector2(100, 100);
+        pose.update(pos, 1f / 60);
+        int walkingFrames = 0;
+        for (int frame = 1; frame <= 60; frame++) {
+            if (frame % 2 == 0) {
+                pos.x += Player.SPEED / 30f;
+            }
+            pose.update(pos, 1f / 60);
+            if (pose.isWalking()) {
+                walkingFrames++;
+            }
+        }
+        assertTrue(walkingFrames >= 58, "läuft durchgehend, nicht " + walkingFrames);
+        assertTrue(pose.walkFrame() > 0, "die Laufbilder wechseln");
     }
 
     @Test

@@ -31,7 +31,7 @@ import java.util.Locale;
  * Online-Spiel: Der Server rechnet, dieser Screen schickt nur die eigenen
  * Tasten und zeichnet den letzten {@link Snapshot}. Die Strahlen rechnet der
  * Client selbst aus den Positionen. Beide Tastenbelegungen steuern die eigene
- * Figur. R startet das Level für beide neu, Esc verlässt den Raum.
+ * Figur. R startet das Level für beide neu, Esc führt beide zur Levelauswahl.
  */
 public final class OnlineGameScreen extends ScreenAdapter {
 
@@ -74,7 +74,8 @@ public final class OnlineGameScreen extends ScreenAdapter {
     public void render(float delta) {
         float dt = Math.min(delta, MAX_DT);
         if (Gdx.input.isKeyJustPressed(Keys.ESCAPE)) {
-            leave(game::showMenu);
+            // beide zurück zur Levelauswahl; der Raum bleibt bestehen
+            session.backToLevelSelect();
         }
         if (Gdx.input.isKeyJustPressed(Keys.R)) {
             session.restartLevel();
@@ -133,7 +134,7 @@ public final class OnlineGameScreen extends ScreenAdapter {
         String ping = session.pingMs() < 0 ? "" : "   PING " + session.pingMs() + " MS";
         font.setColor(UiSkin.MUTED);
         font.draw(batch, "RAUM " + (room == null ? "-" : room.code) + "   DU: " + me + ping
-            + "   WASD/PFEILE  LEERTASTE/M  Q/E  R: NEU  ESC: VERLASSEN", 32, 46);
+            + "   WASD/PFEILE  LEERTASTE/M  Q/E  R: NEU  ESC: LEVELAUSWAHL", 32, 46);
         if (level.isSolved()) {
             font.setColor(Color.WHITE);
             font.getData().setScale(2f);

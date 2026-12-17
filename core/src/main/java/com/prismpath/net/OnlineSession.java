@@ -131,6 +131,13 @@ public final class OnlineSession implements NetClient.Listener {
         }
     }
 
+    /** Beide Spieler zurück zur Levelauswahl; der Raum bleibt bestehen. */
+    public void backToLevelSelect() {
+        if (state == State.IN_ROOM) {
+            client.send(Protocol.encodeBack());
+        }
+    }
+
     /**
      * Pro Frame aufrufen: sammelt die eigenen Eingaben im Tick-Takt und
      * schickt sie gebündelt, dazu ab und zu einen Ping.
