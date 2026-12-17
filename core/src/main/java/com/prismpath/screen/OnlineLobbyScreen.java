@@ -76,7 +76,8 @@ public final class OnlineLobbyScreen extends ScreenAdapter {
         next = button("NÄCHSTES", 922, 290, 120, 50, () -> chooseLevel(1));
         previous.getLabel().setFontScale(0.8f);
         next.getLabel().setFontScale(0.8f);
-        start = button("STARTEN", 480, 210, 320, 70, () -> session.startLevel(levelChoice));
+        start = button("LEVEL WÄHLEN", 440, 210, 400, 70, null);
+        start.addListener(Ui.navigate(game::showOnlineLevelSelect));
         retry = button("NEU VERBINDEN", 480, 210, 320, 70, null);
         retry.addListener(Ui.navigate(game::reconnectOnline));
 
@@ -102,12 +103,8 @@ public final class OnlineLobbyScreen extends ScreenAdapter {
                     if (session.state() == OnlineSession.State.CONNECTED) {
                         joinTyped();
                     } else if (start.isVisible()) {
-                        session.startLevel(levelChoice);
+                        leave(game::showOnlineLevelSelect);
                     }
-                    return true;
-                }
-                if (start.isVisible() && (keycode == Input.Keys.LEFT || keycode == Input.Keys.RIGHT)) {
-                    chooseLevel(keycode == Input.Keys.LEFT ? -1 : 1);
                     return true;
                 }
                 return false;
@@ -164,10 +161,11 @@ public final class OnlineLobbyScreen extends ScreenAdapter {
 
         create.setVisible(connected);
         join.setVisible(connected);
-        previous.setVisible(lobby);
-        next.setVisible(lobby);
+        // die Pfeil-Auswahl ist ersetzt durch die Paket- und Level-Screens
+        previous.setVisible(false);
+        next.setVisible(false);
         start.setVisible(lobby);
-        levelLabel.setVisible(lobby);
+        levelLabel.setVisible(false);
         retry.setVisible(closed);
 
         if (state == OnlineSession.State.CONNECTING) {
@@ -184,7 +182,7 @@ public final class OnlineLobbyScreen extends ScreenAdapter {
             String me = session.playerId() == 1 ? "BLAU" : "GRÜN";
             codeLabel.setText("RAUM " + room.code);
             status.setText(lobby
-                ? "BEIDE DA! DU SPIELST " + me + ". LEVEL WÄHLEN UND STARTEN."
+                ? "BEIDE DA! DU SPIELST " + me + ". EINER VON EUCH WÄHLT DAS LEVEL."
                 : "DU SPIELST " + me + ". WARTE AUF MITSPIELER - SCHICK IHM DEN CODE.");
             levelLabel.setText("LEVEL " + (levelChoice + 1) + "/" + catalog.size() + ": "
                 + catalog.name(levelChoice).toUpperCase(Locale.ROOT));

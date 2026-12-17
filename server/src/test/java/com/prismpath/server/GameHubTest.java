@@ -117,6 +117,21 @@ class GameHubTest {
     }
 
     @Test
+    void zurueckZurLevelauswahlUndNeuesLevel() {
+        String code = createAndJoin();
+        hub.message(sa, Protocol.encodeStart(0));
+        hub.message(sb, Protocol.encodeBack());
+        Protocol.RoomInfo info = Protocol.decodeRoom(a.last(Protocol.ROOM));
+        assertEquals(Protocol.PHASE_LOBBY, info.phase);
+        assertEquals(2, info.players.length, "beide bleiben im Raum");
+        assertNull(hub.room(code).level());
+
+        hub.message(sa, Protocol.encodeStart(5));
+        assertEquals(5, b.last(Protocol.SNAPSHOT).getInt("lv"));
+        assertEquals(Protocol.PHASE_PLAYING, Protocol.decodeRoom(b.last(Protocol.ROOM)).phase);
+    }
+
+    @Test
     void ohneZweitenSpielerKeinStart() {
         hub.message(sa, Protocol.encodeCreate());
         hub.message(sa, Protocol.encodeStart(0));

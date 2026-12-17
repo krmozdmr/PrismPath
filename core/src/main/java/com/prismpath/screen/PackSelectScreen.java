@@ -20,8 +20,10 @@ public final class PackSelectScreen extends ScreenAdapter {
 
     private final Stage stage = new Stage(new FitViewport(1280, 720));
     private final Skin skin = UiSkin.create();
+    private final PrismPathGame game;
 
     public PackSelectScreen(PrismPathGame game) {
+        this.game = game;
         Ui ui = new Ui(stage, skin);
         ui.image(UiSkin.texture(skin, "background"), 0, 0, 1280, 720);
         ui.plate(0, 0, 1280, 720, new Color(0.015f, 0.035f, 0.07f, 0.70f));
@@ -38,9 +40,10 @@ public final class PackSelectScreen extends ScreenAdapter {
         TextButton back = new TextButton("ZURÜCK", skin, "plate");
         back.getLabel().setFontScale(1.4f);
         back.setBounds(108, 64, 220, 70);
-        back.addListener(Ui.navigate(game::showMenu));
+        back.addListener(Ui.navigate(game::leaveSelection));
         stage.addActor(back);
-        ui.label("ESC: HAUPTMENÜ", 0, 24, 1280, 24, 0.75f, Color.valueOf("88a9b8"), Align.center);
+        ui.label(game.isOnlinePick() ? "ONLINE: DAS GEWÄHLTE LEVEL STARTET FÜR BEIDE  -  ESC: ZURÜCK ZUM RAUM"
+            : "ESC: HAUPTMENÜ", 0, 24, 1280, 24, 0.75f, Color.valueOf("88a9b8"), Align.center);
 
         stage.addListener(new InputListener() {
             private boolean done;
@@ -49,7 +52,7 @@ public final class PackSelectScreen extends ScreenAdapter {
             public boolean keyDown(InputEvent event, int keycode) {
                 if (keycode == Input.Keys.ESCAPE && !done) {
                     done = true;
-                    Gdx.app.postRunnable(game::showMenu);
+                    Gdx.app.postRunnable(game::leaveSelection);
                     return true;
                 }
                 return false;
@@ -76,6 +79,7 @@ public final class PackSelectScreen extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
+        game.updateOnlinePick(delta);
         ScreenUtils.clear(UiSkin.BACKGROUND);
         stage.getViewport().apply();
         stage.act(Math.min(delta, 1f / 30f));
