@@ -35,8 +35,10 @@ public final class LevelSelectScreen extends ScreenAdapter {
 
     private final Stage stage = new Stage(new FitViewport(1280, 720));
     private final Skin skin = UiSkin.create();
+    private final PrismPathGame game;
 
     public LevelSelectScreen(PrismPathGame game) {
+        this.game = game;
         Ui ui = new Ui(stage, skin);
         ui.image(UiSkin.texture(skin, "background"), 0, 0, 1280, 720);
         ui.plate(0, 0, 1280, 720, new Color(0.015f, 0.035f, 0.07f, 0.70f));
@@ -44,8 +46,11 @@ public final class LevelSelectScreen extends ScreenAdapter {
         ui.plate(0, 0, 1280, 68, new Color(0.02f, 0.04f, 0.075f, 0.88f));
         ui.label("Prism Path", 32, 640, 600, 34, 1.2f, UiSkin.TEXT, Align.left);
         ui.label("LEVEL", 908, 640, 340, 30, 0.85f, Color.valueOf("88a9b8"), Align.right);
-        ui.label(game.pack() == 0 ? "STARTER" : "FORTGESCHRITTEN", 0, 526, 1280, 68, 3f, UiSkin.TEXT, Align.center);
-        ui.label("GEMEINSAM LÖSEN. DAS LICHT INS ZIEL BRINGEN.", 0, 487, 1280, 30, 0.85f,
+        String packTitle = game.pack() == 0 ? "STARTER"
+            : game.pack() == 1 ? "FORTGESCHRITTEN"
+            : "EXPERTE";
+        ui.label(packTitle, 300, 627, 680, 60, 2.2f, UiSkin.TEXT, Align.center);
+        ui.label("GEMEINSAM LÖSEN. DAS LICHT INS ZIEL BRINGEN.", 300, 604, 680, 26, 0.85f,
             UiSkin.MUTED, Align.center);
 
         LevelCatalog catalog = game.catalog();
@@ -124,6 +129,7 @@ public final class LevelSelectScreen extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
+        game.updateOnlinePick(delta);
         ScreenUtils.clear(UiSkin.BACKGROUND);
         stage.getViewport().apply();
         stage.act(Math.min(delta, 1f / 30f));

@@ -74,6 +74,9 @@ final class GameHub {
                 case Protocol.RESTART:
                     s.room.restart(s.playerId);
                     break;
+                case Protocol.BACK:
+                    s.room.back(s.playerId);
+                    break;
                 case Protocol.PING:
                     pong(s, msg);
                     break;

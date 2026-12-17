@@ -13,6 +13,7 @@ import com.badlogic.gdx.utils.JsonValue;
  *   {"t":"join","mode":"join","room":code}     Raum mit Code beitreten
  *   {"t":"start","lv":level}                   beide Figuren: Level starten oder wechseln
  *   {"t":"restart"}                            laufendes Level neu starten
+ *   {"t":"back"}                               beide zurück zur Levelauswahl (Raum bleibt)
  *   {"t":"i","s":ersterTick,"k":[bits, ...]}   Eingaben aufeinanderfolgender Ticks ({@link InputBits})
  *   {"t":"ping","c":zeit}
  * Server → Client
@@ -31,6 +32,7 @@ public final class Protocol {
     public static final String JOIN = "join";
     public static final String START = "start";
     public static final String RESTART = "restart";
+    public static final String BACK = "back";
     public static final String INPUT = "i";
     public static final String PING = "ping";
     public static final String WELCOME = "welcome";
@@ -116,6 +118,10 @@ public final class Protocol {
 
     public static String encodeRestart() {
         return "{\"t\":\"" + RESTART + "\"}";
+    }
+
+    public static String encodeBack() {
+        return "{\"t\":\"" + BACK + "\"}";
     }
 
     public static String encodePing(int clientTime) {
