@@ -1,0 +1,44 @@
+{
+  "name": "Vier Kammern",
+  "width": 1920,
+  "height": 1080,
+  "border": 20,
+  "door": { "side": "right", "at": 540 },
+  "walls": [
+    { "x": 960,  "y": 20,  "w": 24,  "h": 340 },
+    { "x": 960,  "y": 376, "w": 24,  "h": 320 },
+    { "x": 960,  "y": 710, "w": 24,  "h": 350 },
+
+    { "x": 20,   "y": 540, "w": 700, "h": 22 },
+    { "x": 736,  "y": 540, "w": 224, "h": 22 },
+    { "x": 984,  "y": 540, "w": 706, "h": 22 },
+
+    { "x": 720,  "y": 640, "w": 170, "h": 22 },
+    { "x": 1160, "y": 310, "w": 180, "h": 22 }
+  ],
+  "objects": [
+    { "type": "source", "x": 90,   "y": 820, "angle": 0, "color": "WHITE" },
+    { "type": "source", "x": 90,   "y": 500, "angle": 0, "color": "BLUE" },
+    { "type": "source", "x": 90,   "y": 230, "angle": 0, "color": "RED" },
+    { "type": "prism",  "x": 290,  "y": 820, "movable": true,  "rotatable": true },
+    { "type": "teleporter", "x": 420,  "y": 150, "id": "rot-links",  "exit": "rot-rechts", "movable": false, "rotatable": false },
+    { "type": "teleporter", "x": 1510, "y": 830, "id": "rot-rechts", "exit": "rot-links",  "movable": false, "rotatable": false },
+    { "type": "teleporter", "x": 450,  "y": 940, "id": "blau-links", "exit": "blau-rechts", "movable": false, "rotatable": false },
+    { "type": "teleporter", "x": 1540, "y": 270, "id": "blau-rechts","exit": "blau-links",  "movable": false, "rotatable": false },
+    { "type": "mixer",  "x": 780,  "y": 440, "angle": 0, "movable": false,  "rotatable": true },
+    { "type": "mixer",  "x": 1030, "y": 1000, "angle": 0, "movable": true,  "rotatable": true },
+    { "type": "mirror", "x": 360,  "y": 360, "angle": 0, "movable" : true, "rotatable": false },
+    { "type": "mirror", "x": 640,  "y": 220, "angle": 0 },
+    { "type": "mirror", "x": 830,  "y": 840, "angle": 0 },
+    { "type": "mirror", "x": 1240, "y": 760, "angle": 0 },
+    { "type": "mirror", "x": 1560, "y": 420, "angle": 0 },
+    { "type": "mirror", "x": 1560, "y": 420, "angle": 0 },
+    { "type": "target", "x": 1750, "y": 860, "color": "CYAN" },
+    { "type": "target", "x": 1260, "y": 170, "color": "RED" },
+    { "type": "target", "x": 1720, "y": 290, "color": "MAGENTA" }
+  ],
+  "players": [
+    { "x": 190, "y": 650 },
+    { "x": 210, "y": 370 }
+  ]
+}

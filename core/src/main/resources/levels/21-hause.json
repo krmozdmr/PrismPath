@@ -1,0 +1,58 @@
+{
+  "name": "Hause",
+  "width": 1920,
+  "height": 1080,
+  "border": 20,
+  "door": { "side": "right", "at": 540 },
+  "walls": [
+    { "x": 380,  "y": 924,  "w": 22,  "h": 136 },
+    { "x": 380,  "y": 782,  "w": 22,  "h": 114 },
+    { "x": 380,  "y": 594,  "w": 22,  "h": 166 },
+    { "x": 380,  "y": 422,  "w": 22,  "h": 144 },
+    { "x": 20,   "y": 760,  "w": 360, "h": 22 },
+    { "x": 20,   "y": 400,  "w": 360, "h": 22 },
+
+    { "x": 520,  "y": 400,  "w": 300, "h": 22 },
+    { "x": 848,  "y": 400,  "w": 452, "h": 22 },
+    { "x": 1300, "y": 450,  "w": 22,  "h": 638 },
+    { "x": 660,  "y": 20,   "w": 22,  "h": 380 },
+
+    { "x": 980,  "y": 640,  "w": 22,  "h": 220 },
+    { "x": 1520, "y": 580,  "w": 22,  "h": 200 },
+    { "x": 890,  "y": 75,   "w": 230, "h": 22 },
+
+    { "x": 1560, "y": 20,   "w": 22,  "h": 360 },
+    { "x": 1582, "y": 380,  "w": 134, "h": 22 },
+    { "x": 1744, "y": 380,  "w": 156, "h": 22 }
+  ],
+  "objects": [
+    { "type": "source", "x": 80,   "y": 910,  "angle": 0,   "color": "BLUE" },
+    { "type": "source", "x": 80,   "y": 580,  "angle": 0,   "color": "RED" },
+    { "type": "source", "x": 740,  "y": 1030, "angle": 270, "color": "WHITE" },
+    { "type": "source", "x": 1390, "y": 1030, "angle": 270, "color": "GREEN" },
+
+    { "type": "prism",  "x": 230,  "y": 230,  "movable": true,  "rotatable": true },
+    { "type": "mixer",  "x": 350,  "y": 140,  "angle": 0,   "movable": true,  "rotatable": true },
+    { "type": "mixer",  "x": 1510, "y": 930,  "angle": 0,   "movable": true,  "rotatable": true },
+
+    { "type": "teleporter", "x": 1110, "y": 940, "id": "violett-links",  "exit": "violett-rechts", "movable": false, "rotatable": false },
+    { "type": "teleporter", "x": 1820, "y": 940, "id": "violett-rechts", "exit": "violett-links",  "movable": false, "rotatable": false },
+
+    { "type": "mirror", "x": 1640, "y": 650,  "angle": 0,   "movable": true, "rotatable": true },
+    { "type": "mirror", "x": 940,  "y": 330,  "angle": 0, "movable": true, "rotatable": true },
+    { "type": "mirror", "x": 1450, "y": 690,  "angle": 0, "movable": true, "rotatable": true },
+    { "type": "mirror", "x": 1420, "y": 490,  "angle": 0, "movable": true, "rotatable": true },
+    { "type": "mirror", "x": 1350, "y": 290,  "angle": 0, "movable": true, "rotatable": true },
+    { "type": "mirror", "x": 1240, "y": 200,  "angle": 0, "movable": true, "rotatable": true },
+    { "type": "mirror", "x": 1300, "y": 95,   "angle": 0,  "movable": true, "rotatable": true },
+
+    { "type": "target", "x": 230,  "y": 990,  "color": "YELLOW" },
+    { "type": "target", "x": 1640, "y": 140,  "color": "RED" },
+    { "type": "target", "x": 1800, "y": 140,  "color": "BLUE" },
+    { "type": "target", "x": 240,  "y": 460,  "color": "CYAN"}
+  ],
+  "players": [
+    { "x": 110, "y": 240 },
+    { "x": 110, "y": 110 }
+  ]
+}
