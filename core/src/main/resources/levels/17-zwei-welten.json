@@ -1,0 +1,42 @@
+{
+  "name": "Zwei Welten",
+  "width": 1920,
+  "height": 1080,
+  "border": 20,
+  "door": { "side": "right", "at": 540 },
+  "walls": [
+    { "x": 960,  "y": 20,  "w": 24,  "h": 225 },
+    { "x": 960,  "y": 261, "w": 24,  "h": 280 },
+    { "x": 960,  "y": 559, "w": 24,  "h": 255 },
+    { "x": 960,  "y": 828, "w": 24,  "h": 232 },
+    { "x": 430,  "y": 640, "w": 220, "h": 22 },
+    { "x": 580,  "y": 240, "w": 24,  "h": 210 },
+    { "x": 1240, "y": 710, "w": 24,  "h": 220 },
+    { "x": 1360, "y": 360, "w": 240, "h": 22 },
+    { "x": 1520, "y": 140, "w": 24,  "h": 180 }
+  ],
+  "objects": [
+    { "type": "source", "x": 90,   "y": 860, "angle": 0, "color": "WHITE" },
+    { "type": "source", "x": 110,  "y": 210, "angle": 0, "color": "WHITE" },
+    { "type": "prism",  "x": 310,  "y": 840, "movable": true,  "rotatable": true },
+    { "type": "prism",  "x": 340,  "y": 230, "movable": true,  "rotatable": true },
+    { "type": "teleporter", "x": 820,  "y": 480, "id": "links",  "exit": "rechts", "movable": false, "rotatable": false },
+    { "type": "teleporter", "x": 1080, "y": 560, "id": "rechts", "exit": "links",  "movable": false, "rotatable": false },
+    { "type": "mixer",  "x": 720,  "y": 770, "angle": 0, "movable": true,  "rotatable": false },
+    { "type": "mixer",  "x": 1180, "y": 280, "angle": 0, "movable": true,  "rotatable": true },
+    { "type": "mirror", "x": 1430, "y": 620, "angle": 0 },
+    { "type": "mirror", "x": 490,  "y": 910, "angle": 0 },
+    { "type": "mirror", "x": 510,  "y": 520, "angle": 0 },
+    { "type": "mirror", "x": 470,  "y": 130, "angle": 0 },
+    { "type": "mirror", "x": 1290, "y": 830, "angle": 0 },
+    { "type": "mirror", "x": 1560, "y": 470, "angle": 0 },
+    { "type": "target", "x": 1740, "y": 890, "color": "GREEN" },
+    { "type": "target", "x": 1390, "y": 150, "color": "CYAN" },
+    { "type": "target", "x": 1790, "y": 540, "color": "MAGENTA" },
+    { "type": "target", "x": 1610, "y": 210, "color": "RED" }
+  ],
+  "players": [
+    { "x": 180, "y": 640 },
+    { "x": 200, "y": 380 }
+  ]
+}
